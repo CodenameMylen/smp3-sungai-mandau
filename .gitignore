@@ -5,6 +5,9 @@
 /public/storage
 /storage/*.key
 /vendor
+
+# local credential/testing dumps (keep local only)
+data.md/
 .env
 .env.backup
 .env.production
