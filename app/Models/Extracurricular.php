@@ -1,0 +1,21 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+
+class Extracurricular extends Model
+{
+    use HasFactory;
+
+    protected $fillable = ['nama', 'deskripsi', 'pembina', 'logo', 'is_active'];
+
+    protected $casts = ['is_active' => 'boolean'];
+
+    public function achievements(): HasMany
+    {
+        return $this->hasMany(ExtracurricularAchievement::class);
+    }
+}

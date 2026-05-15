@@ -1,0 +1,208 @@
+<?php
+
+namespace App\Http\Controllers\Public;
+
+use App\Http\Controllers\Controller;
+use App\Models\ContactSetting;
+use App\Models\Extracurricular;
+use App\Models\Jurusan;
+use App\Models\News;
+use App\Models\Scholarship;
+use App\Models\SchoolService;
+use App\Models\Teacher;
+use Illuminate\Support\Str;
+use Illuminate\View\View;
+
+class HomeController extends Controller
+{
+    private const JABATAN_PRIORITY = [
+        'Kepala Sekolah' => 1,
+        'Wakil Kepala Sekolah Bidang Kurikulum' => 2,
+        'Wakil Kepala Sekolah Bidang Kesiswaan' => 3,
+        'Wakil Kepala Sekolah Bidang Humas' => 4,
+        'Wakil Kepala Sekolah Bidang Sarana Prasarana' => 5,
+        'Kepala Tata Usaha' => 6,
+        'Kepala Perpustakaan' => 7,
+        'Kepala Jurusan' => 8,
+        'Koordinator BK' => 9,
+        'Guru Mata Pelajaran' => 10,
+    ];
+
+    public function index(): View
+    {
+        $jurusanPilihan = Jurusan::query()->with('subJurusans')->inRandomOrder()->limit(3)->get();
+        $jurusanPilihan->each(function (Jurusan $jurusan): void {
+            $jurusan->setAttribute('image_path', $this->resolveJurusanImage($jurusan->nama));
+        });
+        ['strukturInti' => $strukturInti] = $this->getStrukturData();
+
+        return view('public.home', [
+            'berita' => News::query()->where('is_published', true)->latest()->paginate(6),
+            'jurusanPilihan' => $jurusanPilihan,
+            'teachers' => Teacher::query()->with('user', 'jurusan')->paginate(8),
+            'strukturInti' => $strukturInti->take(4),
+            'beasiswas' => Scholarship::query()->where('is_active', true)->latest()->get(),
+            'layanans' => SchoolService::query()->where('is_active', true)->get(),
+            'ekskuls' => Extracurricular::query()->with('achievements')->where('is_active', true)->get(),
+            'kontak' => ContactSetting::query()->first(),
+        ]);
+    }
+
+    public function about(): View
+    {
+        return view('public.about');
+    }
+
+    public function berita(): View
+    {
+        return view('public.berita', [
+            'berita' => News::query()->where('is_published', true)->latest()->paginate(9),
+        ]);
+    }
+
+    public function programKeahlian(): View
+    {
+        $selectedBidang = (string) request()->query('bidang', 'all');
+
+        $jurusanQuery = Jurusan::query()->with('subJurusans')->orderBy('kode');
+
+        if ($selectedBidang !== 'all') {
+            $jurusanQuery->where('slug', $selectedBidang);
+        }
+
+        $jurusans = $jurusanQuery->paginate(12)->withQueryString();
+        $jurusans->getCollection()->each(function (Jurusan $jurusan): void {
+            $jurusan->setAttribute('image_path', $this->resolveJurusanImage($jurusan->nama));
+        });
+
+        return view('public.program-keahlian', [
+            'jurusans' => $jurusans,
+            'selectedBidang' => $selectedBidang,
+            'daftarBidang' => Jurusan::query()->orderBy('kode')->get(['nama', 'slug']),
+        ]);
+    }
+
+    public function programKeahlianShow(Jurusan $jurusan): View
+    {
+        $jurusan->load(['subJurusans', 'detail']);
+        $jurusan->setAttribute('image_path', $this->resolveJurusanImage($jurusan->nama));
+
+        $teachers = Teacher::query()
+            ->where('jurusan_id', $jurusan->id)
+            ->with('user')
+            ->orderByDesc('id')
+            ->get();
+
+        return view('public.program-keahlian-show', [
+            'jurusan' => $jurusan,
+            'teachers' => $teachers,
+            'detail' => $jurusan->detail,
+        ]);
+    }
+
+    public function pendidik(): View
+    {
+        ['strukturInti' => $strukturInti, 'kepalaJurusans' => $kepalaJurusans] = $this->getStrukturData();
+
+        return view('public.pendidik', [
+            'teachers' => Teacher::query()->with('user', 'jurusan')->paginate(12),
+            'jurusans' => Jurusan::query()->orderBy('kode')->get(),
+            'strukturInti' => $strukturInti,
+            'kepalaJurusans' => $kepalaJurusans,
+        ]);
+    }
+
+    public function layanan(): View
+    {
+        return view('public.layanan', [
+            'layanans' => SchoolService::query()->where('is_active', true)->paginate(12),
+            'ekskuls' => Extracurricular::query()->with('achievements')->where('is_active', true)->latest()->take(8)->get(),
+        ]);
+    }
+
+    public function ekstrakurikuler(): View
+    {
+        return view('public.ekstrakurikuler', [
+            'ekskuls' => Extracurricular::query()->with('achievements')->where('is_active', true)->paginate(12),
+        ]);
+    }
+
+    private function resolveJurusanImage(string $namaJurusan): string
+    {
+        $nama = Str::lower($namaJurusan);
+
+        return match (true) {
+            Str::contains($nama, 'konstruksi') => asset('assets/jurusan/konstruksi.jpg'),
+            Str::contains($nama, 'desain permodelan'), Str::contains($nama, 'informasi bangunan') => asset('assets/jurusan/desain-bangunan.jpg'),
+            Str::contains($nama, 'teknik mesin') => asset('assets/jurusan/mesin.jpg'),
+            Str::contains($nama, 'otomotif') => asset('assets/jurusan/otomotif.jpg'),
+            Str::contains($nama, 'pengelasan') => asset('assets/jurusan/pengelasan.jpg'),
+            Str::contains($nama, 'elektronika') => asset('assets/jurusan/elektronika.jpg'),
+            Str::contains($nama, 'kimia analisis') => asset('assets/jurusan/kimia-analisis.jpg'),
+            Str::contains($nama, 'kimia industri') => asset('assets/jurusan/kimia-industri.jpg'),
+            Str::contains($nama, 'ketenagalistrikan') => asset('assets/jurusan/ketenagalistrikan.jpg'),
+            Str::contains($nama, 'geospasial') => asset('assets/jurusan/geospasial.jpg'),
+            Str::contains($nama, 'pengembangan perangkat lunak'), Str::contains($nama, 'gim') => asset('assets/jurusan/pplg.jpg'),
+            Str::contains($nama, 'jaringan komputer'), Str::contains($nama, 'telekomunikasi') => asset('assets/jurusan/tjkt.jpg'),
+            default => asset('assets/home/majors-students.jpg'),
+        };
+    }
+
+    private function getStrukturData(): array
+    {
+        $jabatanRankSql = $this->jabatanRankSql('teachers.jabatan_struktural');
+
+        $teachersWithPosition = Teacher::query()
+            ->select('teachers.*')
+            ->join('users', 'users.id', '=', 'teachers.user_id')
+            ->with('user', 'jurusan')
+            ->whereNotNull('teachers.jabatan_struktural')
+            ->where('users.is_active', true)
+            ->orderByRaw($jabatanRankSql)
+            ->orderBy('teachers.urutan_struktur')
+            ->orderBy('users.name')
+            ->get();
+
+        $strukturInti = $teachersWithPosition
+            ->reject(fn (Teacher $teacher): bool => $teacher->is_kepala_jurusan)
+            ->values();
+
+        $kepalaJurusans = Teacher::query()
+            ->select('teachers.*')
+            ->join('users', 'users.id', '=', 'teachers.user_id')
+            ->with('user', 'jurusan')
+            ->where('teachers.is_kepala_jurusan', true)
+            ->where('users.is_active', true)
+            ->orderBy('teachers.jurusan_id')
+            ->orderBy('users.name')
+            ->get()
+            ->values();
+
+        return [
+            'strukturInti' => $strukturInti,
+            'kepalaJurusans' => $kepalaJurusans,
+        ];
+    }
+
+    private function jabatanRankSql(string $column): string
+    {
+        $headOfDepartmentRank = self::JABATAN_PRIORITY['Kepala Jurusan'];
+        $fallbackRank = 99;
+        $parts = ["CASE"];
+
+        foreach (self::JABATAN_PRIORITY as $jabatan => $rank) {
+            if ($jabatan === 'Kepala Jurusan') {
+                continue;
+            }
+
+            $escapedJabatan = str_replace("'", "''", $jabatan);
+            $parts[] = "WHEN {$column} = '{$escapedJabatan}' THEN {$rank}";
+        }
+
+        $parts[] = "WHEN {$column} LIKE 'Kepala Jurusan%' THEN {$headOfDepartmentRank}";
+        $parts[] = "ELSE {$fallbackRank}";
+        $parts[] = "END";
+
+        return implode(' ', $parts);
+    }
+}
