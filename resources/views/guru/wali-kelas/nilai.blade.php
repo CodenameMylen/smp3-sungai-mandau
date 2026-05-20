@@ -13,7 +13,7 @@
 @if(! $isStudentDetail)
     <div class="surface-card mt-6 p-5">
         @if($kelasWali->isEmpty())
-            <p class="rounded-xl bg-amber-50 px-4 py-3 text-sm text-amber-700">Anda belum ditetapkan sebagai wali kelas.</p>
+            <p class="rounded-xl bg-amber-50 px-4 py-3 text-sm text-amber-700">Anda belum terdaftar sebagai wali kelas.</p>
         @else
             <form method="GET" class="grid gap-3 md:grid-cols-3">
                 <label class="text-sm md:col-span-1">

@@ -19,23 +19,35 @@ class AuthenticationTest extends TestCase
 
     public function test_users_can_authenticate_using_the_login_screen(): void
     {
-        $user = User::factory()->create();
+        $this->seed(\Database\Seeders\RoleSeeder::class);
+        $roleId = \Illuminate\Support\Facades\DB::table('roles')->where('slug', 'siswa')->value('id');
+
+        $user = User::factory()->create([
+            'nomor_induk' => 'SISWA-TEST-1',
+            'role_id' => $roleId,
+        ]);
 
         $response = $this->post('/login', [
-            'email' => $user->email,
+            'nomor_induk' => 'SISWA-TEST-1',
             'password' => 'password',
         ]);
 
         $this->assertAuthenticated();
-        $response->assertRedirect(route('dashboard', absolute: false));
+        $response->assertRedirect(route('siswa.dashboard', absolute: false));
     }
 
     public function test_users_can_not_authenticate_with_invalid_password(): void
     {
-        $user = User::factory()->create();
+        $this->seed(\Database\Seeders\RoleSeeder::class);
+        $roleId = \Illuminate\Support\Facades\DB::table('roles')->where('slug', 'siswa')->value('id');
+
+        $user = User::factory()->create([
+            'nomor_induk' => 'SISWA-TEST-2',
+            'role_id' => $roleId,
+        ]);
 
         $this->post('/login', [
-            'email' => $user->email,
+            'nomor_induk' => 'SISWA-TEST-2',
             'password' => 'wrong-password',
         ]);
 
@@ -44,7 +56,13 @@ class AuthenticationTest extends TestCase
 
     public function test_users_can_logout(): void
     {
-        $user = User::factory()->create();
+        $this->seed(\Database\Seeders\RoleSeeder::class);
+        $roleId = \Illuminate\Support\Facades\DB::table('roles')->where('slug', 'siswa')->value('id');
+
+        $user = User::factory()->create([
+            'nomor_induk' => 'SISWA-TEST-3',
+            'role_id' => $roleId,
+        ]);
 
         $response = $this->actingAs($user)->post('/logout');
 

@@ -61,10 +61,70 @@ class JadwalController extends Controller
         }
 
         if ($q !== '') {
-            $query->where(function ($nestedQuery) use ($q): void {
-                $nestedQuery
-                    ->whereHas('subject', fn ($subjectQuery) => $subjectQuery->where('nama', 'like', '%'.$q.'%')->orWhere('kode', 'like', '%'.$q.'%'))
-                    ->orWhereHas('schoolClass', fn ($classQuery) => $classQuery->where('nama', 'like', '%'.$q.'%'));
+            // Mapping hari
+            $dayMap = [
+                'senin' => 1,
+                'selasa' => 2,
+                'rabu' => 3,
+                'kamis' => 4,
+                'jumat' => 5,
+                'juma\'at' => 5,
+                'sabtu' => 6,
+                'minggu' => 7,
+            ];
+            $matchedDays = [];
+            $lowerQ = strtolower($q);
+            foreach ($dayMap as $dayName => $dayNum) {
+                if (str_contains($dayName, $lowerQ) || str_contains($lowerQ, $dayName)) {
+                    $matchedDays[] = $dayNum;
+                }
+            }
+
+            // Normalisasi kandidat nama kelas
+            $candidates = [$q];
+            if (preg_match('/^(.*?)\b(\d+)$/', $q, $match)) {
+                $base = trim($match[1]);
+                $num = (int) $match[2];
+                if ($num >= 1 && $num <= 26) {
+                    $letter = chr(ord('A') + $num - 1);
+                    $candidates[] = $base . ' ' . $letter;
+                }
+            }
+            if (preg_match('/^(.*?)\b([A-Z])$/i', $q, $match)) {
+                $base = trim($match[1]);
+                $letter = strtoupper($match[2]);
+                $num = (ord($letter) - ord('A')) + 1;
+                $candidates[] = $base . ' ' . $num;
+            }
+            $candidates = array_unique($candidates);
+
+            $query->where(function ($nestedQuery) use ($q, $candidates, $matchedDays): void {
+                // 1. Cari berdasarkan mapel
+                $nestedQuery->whereHas('subject', function ($subjectQuery) use ($q) {
+                    $subjectQuery->where('nama', 'like', '%'.$q.'%')
+                        ->orWhere('kode', 'like', '%'.$q.'%');
+                });
+
+                // 2. Cari berdasarkan kelas (dengan semua kandidat normalisasi)
+                $nestedQuery->orWhereHas('schoolClass', function ($classQuery) use ($candidates) {
+                    $classQuery->where(function ($inner) use ($candidates) {
+                        foreach ($candidates as $index => $candidate) {
+                            if ($index === 0) {
+                                $inner->where('nama', 'like', '%'.$candidate.'%');
+                            } else {
+                                $inner->orWhere('nama', 'like', '%'.$candidate.'%');
+                            }
+                        }
+                    });
+                });
+
+                // 3. Cari berdasarkan jadwal (ruangan atau hari)
+                $nestedQuery->orWhereHas('schedules', function ($scheduleQuery) use ($q, $matchedDays) {
+                    $scheduleQuery->where('ruangan', 'like', '%'.$q.'%');
+                    if (!empty($matchedDays)) {
+                        $scheduleQuery->orWhereIn('hari_ke', $matchedDays);
+                    }
+                });
             });
         }
 

@@ -34,118 +34,151 @@ class SchoolClassStudentSeeder extends Seeder
 
         $siswaAccounts = [];
         $ringkasanJurusan = [];
+        $passwordHash = bcrypt(self::PASSWORD_SISWA);
 
-        foreach ($jurusans as $jurusan) {
-            $kodeJurusanPadded = str_pad((string) $jurusan->kode, 2, '0', STR_PAD_LEFT);
-            $aliasKelas = $this->kodeSingkatJurusan((string) $jurusan->kode);
+        DB::transaction(function () use ($jurusans, $siswaRoleId, $tahunAjaran, $semesterAktif, $passwordHash, &$siswaAccounts, &$ringkasanJurusan) {
+            foreach ($jurusans as $jurusan) {
+                $kodeJurusanPadded = str_pad((string) $jurusan->kode, 2, '0', STR_PAD_LEFT);
+                $aliasKelas = $this->kodeSingkatJurusan((string) $jurusan->kode);
 
-            $subJurusans = DB::table('sub_jurusans')
-                ->where('jurusan_id', $jurusan->id)
-                ->orderBy('id')
-                ->get();
+                $subJurusans = DB::table('sub_jurusans')
+                    ->where('jurusan_id', $jurusan->id)
+                    ->orderBy('id')
+                    ->get();
 
-            $teachers = Teacher::query()
-                ->where('jurusan_id', $jurusan->id)
-                ->orderBy('id')
-                ->get(['id']);
+                $teachers = Teacher::query()
+                    ->where('jurusan_id', $jurusan->id)
+                    ->orderBy('id')
+                    ->get(['id']);
 
-            $jumlahKelas = 0;
-            $jumlahSiswa = 0;
+                $jumlahKelas = 0;
+                $jumlahSiswa = 0;
 
-            for ($tingkat = 1; $tingkat <= 3; $tingkat++) {
-                for ($paralelIndex = 0; $paralelIndex < self::KELAS_PARALEL_PER_TINGKAT; $paralelIndex++) {
-                    $paralel = chr(65 + $paralelIndex);
-                    $namaKelas = sprintf(
-                        '%s %s %s',
-                        $this->labelTingkat($tingkat),
-                        $aliasKelas,
-                        $paralel
-                    );
-
-                    $waliIndex = (($tingkat - 1) * self::KELAS_PARALEL_PER_TINGKAT) + $paralelIndex;
-                    $waliKelasId = $teachers->isNotEmpty() ? $teachers[$waliIndex % $teachers->count()]->id : null;
-
-                    $kelas = SchoolClass::query()->updateOrCreate(
-                        ['nama' => $namaKelas],
-                        [
-                            'tingkat' => $tingkat,
-                            'semester' => $semesterAktif,
-                            'tahun_ajaran' => $tahunAjaran,
-                            'jurusan_id' => $jurusan->id,
-                            'sub_jurusan_id' => $subJurusans->first()?->id,
-                            'wali_kelas_id' => $waliKelasId,
-                        ]
-                    );
-
-                    $jumlahKelas++;
-
-                    for ($nomor = 1; $nomor <= self::SISWA_PER_KELAS; $nomor++) {
-                        $urut = str_pad((string) $nomor, 2, '0', STR_PAD_LEFT);
-                        $kelasKode = $tingkat.$paralel;
-                        $email = "siswa.{$kodeJurusanPadded}.{$kelasKode}.{$urut}@smkadiwiyata.sch.id";
-                        $nis = "NIS{$kodeJurusanPadded}{$tingkat}{$paralel}{$urut}";
-
-                        $user = User::query()->updateOrCreate(
-                            ['email' => $email],
-                            [
-                                'name' => "Siswa {$aliasKelas} {$tingkat}{$paralel}-{$urut}",
-                                'role_id' => $siswaRoleId,
-                                'nomor_induk' => $nis,
-                                'no_hp' => '0812'.str_pad((string) ((int) $kodeJurusanPadded * 100000 + $tingkat * 1000 + $nomor), 8, '0', STR_PAD_LEFT),
-                                'alamat' => "Alamat Siswa {$jurusan->nama}",
-                                'is_active' => true,
-                                'password' => self::PASSWORD_SISWA,
-                            ]
+                for ($tingkat = 1; $tingkat <= 3; $tingkat++) {
+                    for ($paralelIndex = 0; $paralelIndex < self::KELAS_PARALEL_PER_TINGKAT; $paralelIndex++) {
+                        $paralel = chr(65 + $paralelIndex);
+                        $namaKelas = sprintf(
+                            '%s %s %s',
+                            $this->labelTingkat($tingkat),
+                            $aliasKelas,
+                            $paralel
                         );
 
-                        $subJurusan = $subJurusans->isNotEmpty()
-                            ? $subJurusans[($nomor - 1) % $subJurusans->count()]
-                            : null;
+                        $waliIndex = (($tingkat - 1) * self::KELAS_PARALEL_PER_TINGKAT) + $paralelIndex;
+                        $waliKelasId = $teachers->isNotEmpty() ? $teachers[$waliIndex % $teachers->count()]->id : null;
 
-                        $student = Student::query()->updateOrCreate(
-                            ['user_id' => $user->id],
+                        $kelas = SchoolClass::query()->updateOrCreate(
+                            ['nama' => $namaKelas],
                             [
-                                'nis' => $nis,
-                                'tempat_lahir' => 'Pekanbaru',
-                                'tanggal_lahir' => $this->tanggalLahirDummy($tingkat, $nomor),
-                                'no_hp_orang_tua' => '0813'.str_pad((string) ((int) $kodeJurusanPadded * 100000 + $tingkat * 1000 + $nomor), 8, '0', STR_PAD_LEFT),
+                                'tingkat' => $tingkat,
+                                'semester' => $semesterAktif,
+                                'tahun_ajaran' => $tahunAjaran,
                                 'jurusan_id' => $jurusan->id,
-                                'sub_jurusan_id' => $subJurusan?->id,
-                                'school_class_id' => $kelas->id,
+                                'sub_jurusan_id' => $subJurusans->first()?->id,
+                                'wali_kelas_id' => $waliKelasId,
                             ]
                         );
 
-                        DB::table('class_students')->updateOrInsert(
-                            [
-                                'school_class_id' => $kelas->id,
-                                'student_id' => $student->id,
-                            ],
-                            [
-                                'updated_at' => now(),
-                                'created_at' => now(),
-                            ]
-                        );
+                        $jumlahKelas++;
 
-                        $siswaAccounts[] = [
-                            'jurusan' => $jurusan->nama,
-                            'kelas' => $namaKelas,
-                            'nis' => $nis,
-                            'nama' => $user->name,
-                            'email' => $email,
-                            'password' => self::PASSWORD_SISWA,
-                        ];
+                        for ($nomor = 1; $nomor <= self::SISWA_PER_KELAS; $nomor++) {
+                            $urut = str_pad((string) $nomor, 2, '0', STR_PAD_LEFT);
+                            $kelasKode = $tingkat.$paralel;
+                            $email = "siswa.{$kodeJurusanPadded}.{$kelasKode}.{$urut}@smkadiwiyata.sch.id";
+                            $nis = "NIS{$kodeJurusanPadded}{$tingkat}{$paralel}{$urut}";
 
-                        $jumlahSiswa++;
+                            $realName = $this->namaSiswaReal($namaKelas, $nomor);
+
+                            // Ambil atau buat User dengan query cepat
+                            $userId = DB::table('users')->where('email', $email)->value('id');
+                            if ($userId) {
+                                DB::table('users')->where('id', $userId)->update([
+                                    'name' => $realName,
+                                    'role_id' => $siswaRoleId,
+                                    'nomor_induk' => $nis,
+                                    'no_hp' => '0812'.str_pad((string) ((int) $kodeJurusanPadded * 100000 + $tingkat * 1000 + $nomor), 8, '0', STR_PAD_LEFT),
+                                    'alamat' => "Alamat Siswa {$jurusan->nama}",
+                                    'is_active' => true,
+                                ]);
+                            } else {
+                                $userId = DB::table('users')->insertGetId([
+                                    'email' => $email,
+                                    'name' => $realName,
+                                    'role_id' => $siswaRoleId,
+                                    'nomor_induk' => $nis,
+                                    'no_hp' => '0812'.str_pad((string) ((int) $kodeJurusanPadded * 100000 + $tingkat * 1000 + $nomor), 8, '0', STR_PAD_LEFT),
+                                    'alamat' => "Alamat Siswa {$jurusan->nama}",
+                                    'is_active' => true,
+                                    'password' => $passwordHash,
+                                    'created_at' => now(),
+                                    'updated_at' => now(),
+                                ]);
+                            }
+
+                            $subJurusan = $subJurusans->isNotEmpty()
+                                ? $subJurusans[($nomor - 1) % $subJurusans->count()]
+                                : null;
+
+                            $studentId = DB::table('students')->where('user_id', $userId)->value('id');
+                            if ($studentId) {
+                                DB::table('students')->where('id', $studentId)->update([
+                                    'nis' => $nis,
+                                    'tempat_lahir' => 'Pekanbaru',
+                                    'tanggal_lahir' => $this->tanggalLahirDummy($tingkat, $nomor),
+                                    'no_hp_orang_tua' => '0813'.str_pad((string) ((int) $kodeJurusanPadded * 100000 + $tingkat * 1000 + $nomor), 8, '0', STR_PAD_LEFT),
+                                    'jurusan_id' => $jurusan->id,
+                                    'sub_jurusan_id' => $subJurusan?->id,
+                                    'school_class_id' => $kelas->id,
+                                    'updated_at' => now(),
+                                ]);
+                            } else {
+                                $studentId = DB::table('students')->insertGetId([
+                                    'user_id' => $userId,
+                                    'nis' => $nis,
+                                    'tempat_lahir' => 'Pekanbaru',
+                                    'tanggal_lahir' => $this->tanggalLahirDummy($tingkat, $nomor),
+                                    'no_hp_orang_tua' => '0813'.str_pad((string) ((int) $kodeJurusanPadded * 100000 + $tingkat * 1000 + $nomor), 8, '0', STR_PAD_LEFT),
+                                    'jurusan_id' => $jurusan->id,
+                                    'sub_jurusan_id' => $subJurusan?->id,
+                                    'school_class_id' => $kelas->id,
+                                    'created_at' => now(),
+                                    'updated_at' => now(),
+                                ]);
+                            }
+
+                            DB::table('class_students')->updateOrInsert(
+                                [
+                                    'school_class_id' => $kelas->id,
+                                    'student_id' => $studentId,
+                                ],
+                                [
+                                    'updated_at' => now(),
+                                    'created_at' => now(),
+                                ]
+                            );
+
+                            $siswaAccounts[] = [
+                                'jurusan' => $jurusan->nama,
+                                'kelas' => $namaKelas,
+                                'nis' => $nis,
+                                'nama' => $realName,
+                                'email' => $email,
+                                'password' => self::PASSWORD_SISWA,
+                                'nomor_absensi' => $nomor,
+                            ];
+
+                            $jumlahSiswa++;
+                        }
                     }
                 }
-            }
 
-            $ringkasanJurusan[] = [
-                'jurusan' => $jurusan->nama,
-                'kelas' => $jumlahKelas,
-                'siswa' => $jumlahSiswa,
-            ];
-        }
+                $ringkasanJurusan[] = [
+                    'jurusan' => $jurusan->nama,
+                    'kelas' => $jumlahKelas,
+                    'siswa' => $jumlahSiswa,
+                ];
+            }
+        });
 
         $this->exportAkunGuru();
         $this->exportAkunSiswa($siswaAccounts, $ringkasanJurusan, $tahunAjaran, $semesterAktif);
@@ -205,7 +238,7 @@ class SchoolClassStudentSeeder extends Seeder
         return sprintf('%d-%02d-%02d', $baseYear, $month, $day);
     }
 
-    private function exportAkunGuru(): void
+     private function exportAkunGuru(): void
     {
         $guruRows = DB::table('teachers')
             ->join('users', 'users.id', '=', 'teachers.user_id')
@@ -248,7 +281,16 @@ class SchoolClassStudentSeeder extends Seeder
             $lines[] = '| `'.$row->nig.'` | '.$row->nama.' | `'.$row->email.'` | `'.$this->passwordGuruByEmail((string) $row->email).'` |';
         }
 
-        File::put(base_path('akunguru.md'), implode(PHP_EOL, $lines).PHP_EOL);
+        $dir = base_path('data.md');
+        if (!File::isDirectory($dir)) {
+            File::makeDirectory($dir, 0755, true);
+        }
+        try {
+            File::put($dir . '/akunguru.md', implode(PHP_EOL, $lines).PHP_EOL);
+            File::put(base_path('akunguru.md'), implode(PHP_EOL, $lines).PHP_EOL);
+        } catch (\Throwable $e) {
+            $this->command->warn('Peringatan: Gagal menulis berkas akunguru.md karena sedang terkunci atau digunakan program lain: ' . $e->getMessage());
+        }
     }
 
     private function passwordGuruByEmail(string $email): string
@@ -285,12 +327,22 @@ class SchoolClassStudentSeeder extends Seeder
         $summaryLines[] = '';
         $summaryLines[] = '## File Daftar Lengkap';
         $summaryLines[] = '';
-        $summaryLines[] = '- Daftar lengkap akun siswa ada di file `akunsiswa.csv` (kolom: jurusan, kelas, nis, nama, email, password).';
+        $summaryLines[] = '- Daftar lengkap akun siswa ada di file `akunsiswa.csv` (kolom: jurusan, kelas, nis, nama, email, password, nomor_absensi).';
         $summaryLines[] = '';
 
-        File::put(base_path('akunsiswa.md'), implode(PHP_EOL, $summaryLines).PHP_EOL);
+        $dir = base_path('data.md');
+        if (!File::isDirectory($dir)) {
+            File::makeDirectory($dir, 0755, true);
+        }
 
-        $csvLines = ['jurusan,kelas,nis,nama,email,password'];
+        try {
+            File::put($dir . '/akunsiswa.md', implode(PHP_EOL, $summaryLines).PHP_EOL);
+            File::put(base_path('akunsiswa.md'), implode(PHP_EOL, $summaryLines).PHP_EOL);
+        } catch (\Throwable $e) {
+            $this->command->warn('Peringatan: Gagal menulis berkas akunsiswa.md karena sedang terkunci atau digunakan program lain: ' . $e->getMessage());
+        }
+
+        $csvLines = ['jurusan,kelas,nis,nama,email,password,nomor_absensi'];
         foreach ($siswaAccounts as $row) {
             $csvLines[] = $this->csvRow([
                 $row['jurusan'],
@@ -299,10 +351,16 @@ class SchoolClassStudentSeeder extends Seeder
                 $row['nama'],
                 $row['email'],
                 $row['password'],
+                (string)$row['nomor_absensi'],
             ]);
         }
 
-        File::put(base_path('akunsiswa.csv'), implode(PHP_EOL, $csvLines).PHP_EOL);
+        try {
+            File::put($dir . '/akunsiswa.csv', implode(PHP_EOL, $csvLines).PHP_EOL);
+            File::put(base_path('akunsiswa.csv'), implode(PHP_EOL, $csvLines).PHP_EOL);
+        } catch (\Throwable $e) {
+            $this->command->warn('Peringatan: Gagal menulis berkas akunsiswa.csv karena sedang terkunci atau digunakan program lain (seperti Excel): ' . $e->getMessage());
+        }
     }
 
     private function csvRow(array $values): string
@@ -312,5 +370,58 @@ class SchoolClassStudentSeeder extends Seeder
         }, $values);
 
         return implode(',', $escaped);
+    }
+
+    private function namaSiswaReal(string $namaKelas, int $nomor): string
+    {
+        // Odd numbers: Male, Even numbers: Female
+        $firstNamesMale = [
+            'Muhammad', 'Ahmad', 'Aditya', 'Dimas', 'Fajar', 'Rian', 'Eko', 'Bambang', 'Dani', 'Andi', 
+            'Yusuf', 'Akbar', 'Deni', 'Ari', 'Agus', 'Joko', 'Wahyu', 'Rudi', 'Arif', 'Ilham', 
+            'Farhan', 'Kevin', 'Aldi', 'Arya', 'Gilang', 'Reza', 'Ridwan', 'Bagus', 'Bayu', 'Teguh', 
+            'Dwi', 'Tri', 'Eka', 'Agung', 'Hendra', 'Guntur', 'Rizky', 'Slamet', 'Anton', 'Budi',
+            'Joko', 'Susilo', 'Hendri', 'Indra', 'Diki', 'Dodi', 'Toni', 'Heru', 'Wawan', 'Surya',
+            'Rafi', 'Daffa', 'Bintang', 'Satria', 'Fahri', 'Zaki', 'Hafiz', 'Taufik', 'Irfan',
+            'Faisal', 'Rahmat', 'Hidayat', 'Lukman', 'Rangga', 'Galih', 'Danang', 'Yudi', 'Roni',
+            'Sony', 'Herman', 'Yanto', 'Joni', 'Cecep', 'Dadang', 'Endang', 'Ginanjar', 'Gunawan'
+        ];
+        
+        $firstNamesFemale = [
+            'Siti', 'Dewi', 'Larasati', 'Mega', 'Tri', 'Fitri', 'Anisa', 'Dian', 'Indah', 'Wulandari', 
+            'Putri', 'Ayu', 'Sari', 'Rina', 'Evi', 'Maya', 'Yanti', 'Sri', 'Kartika', 'Lestari', 
+            'Amanda', 'Chelsea', 'Jessica', 'Nayla', 'Bella', 'Dinda', 'Zahra', 'Fatimah', 'Aisyah', 
+            'Nur', 'Utami', 'Amalia', 'Rahmawati', 'Permata', 'Intan', 'Olivia', 'Shofia', 'Rini',
+            'Novi', 'Nita', 'Anggraini', 'Ria', 'Ratna', 'Lia', 'Ririn', 'Desi', 'Yuni', 'Tari',
+            'Melati', 'Mawar', 'Alya', 'Tiara', 'Safira', 'Nabila', 'Sabrina', 'Vina', 'Eka',
+            'Hana', 'Karin', 'Lidya', 'Neneng', 'Ratnasari', 'Suci', 'Widi', 'Yuliana', 'Yulia'
+        ];
+        
+        $lastNames = [
+            'Pratama', 'Rahmawati', 'Santoso', 'Indah', 'Wijaya', 'Wulandari', 'Ramadhan', 'Hidayat', 
+            'Lestari', 'Saputra', 'Nugroho', 'Utami', 'Wibowo', 'Prasetyo', 'Setiawan', 'Cahyono', 
+            'Kusuma', 'Maulana', 'Kurniawan', 'Gunawan', 'Susanto', 'Hermawan', 'Subagyo', 'Sulistyo', 
+            'Sudarsono', 'Wahyudi', 'Wiguna', 'Dirga', 'Kamil', 'Kahfi', 'Pradana', 'Amiruddin', 
+            'Ramdani', 'Siregar', 'Nasution', 'Harahap', 'Lubis', 'Ginting', 'Sinaga', 'Simanjuntak', 
+            'Situmorang', 'Hutagalung', 'Pohan', 'Tanjung', 'Gumilang', 'Budiman', 'Yaseer', 'Rahayu',
+            'Sitorus', 'Manurung', 'Hasibuan', 'Tambunan', 'Pane', 'Batubara', 'Rambe', 'Pulungan',
+            'Sitepu', 'Firmansyah', 'Hidayatullah', 'Syahputra', 'Bachtiar', 'Kuswanto', 'Hadi'
+        ];
+
+        $isMale = ($nomor % 2 !== 0);
+        $firstList = $isMale ? $firstNamesMale : $firstNamesFemale;
+
+        $hash = crc32($namaKelas . '-' . $nomor);
+        
+        $firstIdx = abs($hash) % count($firstList);
+        $lastIdx = abs($hash + $nomor * 17) % count($lastNames);
+
+        $firstName = $firstList[$firstIdx];
+        $lastName = $lastNames[$lastIdx];
+
+        if (strcasecmp($firstName, $lastName) === 0) {
+            $lastName = $lastNames[($lastIdx + 1) % count($lastNames)];
+        }
+
+        return $firstName . ' ' . $lastName;
     }
 }

@@ -1,0 +1,24 @@
+Akun Admin SMK Adiwiyata
+========================
+
+Catatan:
+- Login menggunakan Nomor Induk / ID Admin (bukan email).
+- Role: administrasi
+
+1) Admin 1
+   Nama        : Admin SMK Adiwiyata 1
+   ID Admin    : ADM0001
+   Email       : admin@smkadiwiyata.sch.id
+   Password    : Admin#0001!
+
+2) Admin 2
+   Nama        : Admin SMK Adiwiyata 2
+   ID Admin    : ADM0002
+   Email       : admin2@smkadiwiyata.sch.id
+   Password    : Admin#0002!
+
+3) Admin 3
+   Nama        : Admin SMK Adiwiyata 3
+   ID Admin    : ADM0003
+   Email       : admin3@smkadiwiyata.sch.id
+   Password    : Admin#0003!

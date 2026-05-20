@@ -26,11 +26,11 @@ class EnsureRole
                 'siswa' => 'siswa.dashboard',
                 'guru' => 'guru.dashboard',
                 'administrasi' => 'admin.dashboard',
-                default => 'dashboard',
+                default => null,
             };
 
-            if (! Route::has($targetRoute)) {
-                abort(403, 'Role tidak diizinkan untuk halaman ini.');
+            if ($targetRoute === null || ! Route::has($targetRoute)) {
+                abort(403, 'Anda tidak memiliki akses ke halaman ini.');
             }
 
             return redirect()

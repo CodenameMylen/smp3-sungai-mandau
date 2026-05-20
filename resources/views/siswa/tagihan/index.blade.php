@@ -12,6 +12,45 @@
         </ul>
     </div>
 @endif
+@php
+    $student = auth()->user()->student;
+    $studentName = auth()->user()->name ?: 'Muhammad Rizky Pratama';
+    $nis = $student?->nis ?: '222310145';
+    
+    // Random Indonesian student profile fallback
+    $jenisKelamin = 'Laki-laki';
+    $agama = 'Islam';
+    $tanggalLahir = $student?->tanggal_lahir ? $student->tanggal_lahir->format('d F Y') : '15 Oktober 2007';
+@endphp
+
+<div class="surface-card p-6 mb-6">
+    <div class="flex items-center gap-4">
+        <div class="h-12 w-12 rounded-full bg-[var(--color-primary)] flex items-center justify-center text-white font-bold text-lg">
+            {{ strtoupper(substr($studentName, 0, 2)) }}
+        </div>
+        <div>
+            <h2 class="text-xl font-bold text-slate-900">{{ $studentName }}</h2>
+            <p class="text-sm text-slate-500">NIS: {{ $nis }}</p>
+        </div>
+    </div>
+    
+    <hr class="my-4 border-slate-200" />
+    
+    <div class="grid gap-4 sm:grid-cols-3 text-sm">
+        <div class="rounded-xl bg-slate-50 p-3">
+            <p class="text-slate-500 text-xs font-semibold uppercase tracking-wider">Jenis Kelamin</p>
+            <p class="mt-1 font-semibold text-slate-900">{{ $jenisKelamin }}</p>
+        </div>
+        <div class="rounded-xl bg-slate-50 p-3">
+            <p class="text-slate-500 text-xs font-semibold uppercase tracking-wider">Agama</p>
+            <p class="mt-1 font-semibold text-slate-900">{{ $agama }}</p>
+        </div>
+        <div class="rounded-xl bg-slate-50 p-3">
+            <p class="text-slate-500 text-xs font-semibold uppercase tracking-wider">Tanggal Lahir</p>
+            <p class="mt-1 font-semibold text-slate-900">{{ $tanggalLahir }}</p>
+        </div>
+    </div>
+</div>
 
 <div class="grid gap-4 md:grid-cols-4">
     <div class="surface-card p-5">

@@ -61,7 +61,8 @@ Route::middleware('auth')->group(function () {
         return match ($role) {
             'siswa' => redirect()->route('siswa.dashboard'),
             'guru' => redirect()->route('guru.dashboard'),
-            default => redirect()->route('admin.dashboard'),
+            'administrasi' => redirect()->route('admin.dashboard'),
+            default => abort(403, 'Role tidak valid atau Anda tidak memiliki akses.'),
         };
     })->name('dashboard');
 });
@@ -118,6 +119,7 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'role:administrasi',
     Route::get('/manajemen-guru', [AdminGuruController::class, 'index'])->name('guru.index');
     Route::post('/manajemen-guru/{teacher}/assign', [AdminGuruController::class, 'assign'])->name('guru.assign');
     Route::patch('/manajemen-guru/{teacher}/struktur', [AdminGuruController::class, 'updateStruktur'])->name('guru.struktur.update');
+    Route::patch('/manajemen-guru/{teacher}/wali-kelas', [AdminGuruController::class, 'updateWaliKelas'])->name('guru.wali-kelas.update');
 
     Route::resource('/jurusan', AdminJurusanController::class);
     Route::resource('/kelas', AdminKelasController::class);

@@ -25,15 +25,29 @@ class GuruController extends Controller
 
     public function index(Request $request): View
     {
-        $items = Teacher::query()->with('user', 'jurusan');
+        $jurusans = \App\Models\Jurusan::where('is_active', true)->orderBy('nama')->get();
+        $selectedJurusan = null;
+        $items = null;
 
         if ($request->filled('jurusan_id')) {
-            $items->where('jurusan_id', $request->integer('jurusan_id'));
+            $selectedJurusan = \App\Models\Jurusan::find($request->integer('jurusan_id'));
+            if ($selectedJurusan) {
+                $items = Teacher::query()
+                    ->with('user', 'jurusan', 'waliKelasClasses')
+                    ->where('jurusan_id', $selectedJurusan->id)
+                    ->paginate(15)
+                    ->withQueryString();
+            }
         }
 
+        $classes = \App\Models\SchoolClass::orderBy('nama')->get();
+
         return view('admin.guru.index', [
-            'items' => $items->paginate(15),
+            'jurusans' => $jurusans,
+            'selectedJurusan' => $selectedJurusan,
+            'items' => $items,
             'jabatanOptions' => self::JABATAN_OPTIONS,
+            'classes' => $classes,
         ]);
     }
 
@@ -95,5 +109,35 @@ class GuruController extends Controller
         ]);
 
         return back()->with('success', 'Struktur jabatan guru berhasil diperbarui.');
+    }
+
+    public function updateWaliKelas(Request $request, Teacher $teacher): RedirectResponse
+    {
+        $request->validate([
+            'school_class_id' => ['nullable', 'exists:school_classes,id'],
+        ]);
+
+        $classId = $request->input('school_class_id');
+
+        if ($classId) {
+            $class = \App\Models\SchoolClass::findOrFail($classId);
+            if ($class->jurusan_id !== $teacher->jurusan_id) {
+                return back()->with('error', 'Guru hanya bisa ditugaskan menjadi wali kelas di kelas jurusannya sendiri.');
+            }
+        }
+
+        // Pertama, hapus guru ini dari kelas manapun yang saat ini dia pimpin sebagai wali kelas
+        \App\Models\SchoolClass::query()
+            ->where('wali_kelas_id', $teacher->id)
+            ->update(['wali_kelas_id' => null]);
+
+        // Kedua, jika ada kelas baru yang dipilih, set wali_kelas_id ke guru ini
+        if ($classId) {
+            \App\Models\SchoolClass::query()
+                ->where('id', $classId)
+                ->update(['wali_kelas_id' => $teacher->id]);
+        }
+
+        return back()->with('success', 'Wali kelas berhasil diperbarui.');
     }
 }

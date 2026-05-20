@@ -133,7 +133,11 @@
         <p class="mt-1 text-sm text-slate-600">Guru dapat menunjuk dan memberhentikan jabatan kelas: ketua, wakil, sekretaris, bendahara, dan anggota.</p>
     </section>
 
-    @if($classOptions->isEmpty())
+    @if(!$isWaliKelas)
+        <section class="surface-card p-6">
+            <p class="rounded-xl bg-amber-50 px-4 py-3 text-sm text-amber-700">Anda belum terdaftar sebagai wali kelas.</p>
+        </section>
+    @elseif($classOptions->isEmpty())
         <section class="surface-card p-5">
             <p class="rounded-xl bg-amber-50 px-4 py-3 text-sm text-amber-700">Anda belum memiliki kelas yang dapat dikelola. Pastikan kelas sudah di-assign ke akun guru.</p>
         </section>

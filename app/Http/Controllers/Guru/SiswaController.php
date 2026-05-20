@@ -16,12 +16,20 @@ class SiswaController extends Controller
         $teacher = auth()->user()->teacher;
         $q = trim((string) $request->query('q', ''));
 
-        $classIds = DB::table('teacher_subject_classes')
+        // Get class ids from taught subjects
+        $taughtClassIds = DB::table('teacher_subject_classes')
             ->where('teacher_id', $teacher?->id)
-            ->distinct()
-            ->orderBy('school_class_id')
             ->pluck('school_class_id')
-            ->values();
+            ->toArray();
+
+        // Get class ids where teacher is wali kelas
+        $waliClassIds = DB::table('school_classes')
+            ->where('wali_kelas_id', $teacher?->id)
+            ->pluck('id')
+            ->toArray();
+
+        $mergedIds = array_unique(array_merge($taughtClassIds, $waliClassIds));
+        $classIds = collect($mergedIds)->sort()->values();
 
         $classOptions = DB::table('school_classes')
             ->whereIn('id', $classIds)
@@ -40,48 +48,49 @@ class SiswaController extends Controller
             $selectedClassId = 0;
         }
 
-        $baseQuery = Student::query()
-            ->whereHas('user')
-            ->whereIn('school_class_id', $classIds)
-            ->with('user', 'jurusan', 'schoolClass');
-
-        $totalSiswa = (clone $baseQuery)->count();
         $totalKelas = $classIds->count();
+        $selectedClass = null;
+        $items = null;
+        $totalSiswa = 0;
 
-        $itemsQuery = (clone $baseQuery);
         if ($selectedClassId > 0) {
-            $itemsQuery->where('school_class_id', $selectedClassId);
-        }
+            $selectedClass = \App\Models\SchoolClass::find($selectedClassId);
+            if ($selectedClass) {
+                $selectedClass->kelas_label = $this->normalizeClassName((string) $selectedClass->nama);
 
-        if ($q !== '') {
-            $itemsQuery->where(function ($query) use ($q): void {
-                $query
-                    ->where('nis', 'like', '%'.$q.'%')
-                    ->orWhereHas('user', fn ($userQuery) => $userQuery->where('name', 'like', '%'.$q.'%'))
-                    ->orWhereHas('schoolClass', fn ($classQuery) => $classQuery->where('nama', 'like', '%'.$q.'%'));
-            });
-        }
+                $baseQuery = Student::query()
+                    ->whereHas('user')
+                    ->where('school_class_id', $selectedClassId)
+                    ->with('user', 'jurusan', 'schoolClass');
 
-        if ($totalKelas === 0) {
-            $items = new LengthAwarePaginator([], 0, 15);
-            $items->setPath(route('guru.siswa.index'));
-        } else {
-            $items = $itemsQuery
-                ->select('students.*')
-                ->leftJoin('users', 'users.id', '=', 'students.user_id')
-                ->orderBy('students.school_class_id')
-                ->orderBy('users.name')
-                ->paginate(15)
-                ->withQueryString();
-        }
+                $totalSiswa = (clone $baseQuery)->count();
 
-        $items->getCollection()->transform(function (Student $student) {
-            if ($student->schoolClass) {
-                $student->schoolClass->kelas_label = $this->normalizeClassName((string) $student->schoolClass->nama);
+                $itemsQuery = (clone $baseQuery);
+
+                if ($q !== '') {
+                    $itemsQuery->where(function ($query) use ($q): void {
+                        $query
+                            ->where('nis', 'like', '%'.$q.'%')
+                            ->orWhereHas('user', fn ($userQuery) => $userQuery->where('name', 'like', '%'.$q.'%'));
+                    });
+                }
+
+                $items = $itemsQuery
+                    ->select('students.*')
+                    ->leftJoin('users', 'users.id', '=', 'students.user_id')
+                    ->orderBy('users.name')
+                    ->paginate(15)
+                    ->withQueryString();
+
+                $items->getCollection()->transform(function (Student $student) {
+                    if ($student->schoolClass) {
+                        $student->schoolClass->kelas_label = $this->normalizeClassName((string) $student->schoolClass->nama);
+                    }
+
+                    return $student;
+                });
             }
-
-            return $student;
-        });
+        }
 
         return view('guru.siswa.index', [
             'items' => $items,
@@ -89,6 +98,7 @@ class SiswaController extends Controller
             'totalKelas' => $totalKelas,
             'classOptions' => $classOptions,
             'selectedClassId' => $selectedClassId,
+            'selectedClass' => $selectedClass,
             'q' => $q,
         ]);
     }

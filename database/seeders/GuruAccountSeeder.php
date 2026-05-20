@@ -38,18 +38,29 @@ class GuruAccountSeeder extends Seeder
                 $nip = sprintf('1989%02d%02d%08d', (int) $kodeJurusanPadded, $i, ((int) $kodeJurusanPadded * 100) + $i);
                 $password = $this->passwordForGuru($kodeJurusanPadded, $urutanPadded);
 
-                $user = User::query()->updateOrCreate(
-                    ['email' => $email],
-                    [
-                        'name' => "Guru {$jurusan->nama} {$i}",
+                $realName = $this->namaGuruReal($jurusan->nama, $i);
+                $user = User::query()->where('email', $email)->first();
+                if ($user) {
+                    $user->update([
+                        'name' => $realName,
+                        'role_id' => $guruRoleId,
+                        'nomor_induk' => $nig,
+                        'no_hp' => '0813'.str_pad((string) (((int) $kodeJurusanPadded * 1000) + $i), 8, '0', STR_PAD_LEFT),
+                        'alamat' => "Alamat Guru {$jurusan->nama}",
+                        'is_active' => true,
+                    ]);
+                } else {
+                    $user = User::query()->create([
+                        'email' => $email,
+                        'name' => $realName,
                         'role_id' => $guruRoleId,
                         'nomor_induk' => $nig,
                         'no_hp' => '0813'.str_pad((string) (((int) $kodeJurusanPadded * 1000) + $i), 8, '0', STR_PAD_LEFT),
                         'alamat' => "Alamat Guru {$jurusan->nama}",
                         'is_active' => true,
                         'password' => $password,
-                    ]
-                );
+                    ]);
+                }
 
                 $subJurusan = $subJurusans->isNotEmpty()
                     ? $subJurusans[($i - 1) % $subJurusans->count()]
@@ -125,5 +136,50 @@ class GuruAccountSeeder extends Seeder
         }
 
         File::put(base_path('akunguru.md'), implode(PHP_EOL, $lines).PHP_EOL);
+    }
+
+    private function namaGuruReal(string $jurusanNama, int $i): string
+    {
+        $firstNamesMale = [
+            'Muhammad', 'Ahmad', 'Aditya', 'Dimas', 'Fajar', 'Rian', 'Eko', 'Bambang', 'Dani', 'Andi', 
+            'Yusuf', 'Akbar', 'Deni', 'Ari', 'Agus', 'Joko', 'Wahyu', 'Rudi', 'Arif', 'Ilham', 
+            'Farhan', 'Kevin', 'Aldi', 'Arya', 'Gilang', 'Reza', 'Ridwan', 'Bagus', 'Bayu', 'Teguh', 
+            'Dwi', 'Tri', 'Eka', 'Agung', 'Hendra', 'Guntur', 'Rizky', 'Deni', 'Slamet', 'Anton',
+            'Budi', 'Haryono', 'Mulyono', 'Sapto', 'Supriadi', 'Sutrisno', 'Triyono', 'Gunawan'
+        ];
+        
+        $firstNamesFemale = [
+            'Siti', 'Dewi', 'Larasati', 'Mega', 'Tri', 'Fitri', 'Anisa', 'Dian', 'Indah', 'Wulandari', 
+            'Putri', 'Ayu', 'Sari', 'Rina', 'Evi', 'Maya', 'Yanti', 'Sri', 'Kartika', 'Lestari', 
+            'Amanda', 'Chelsea', 'Jessica', 'Nayla', 'Bella', 'Dinda', 'Zahra', 'Fatimah', 'Aisyah', 
+            'Nur', 'Utami', 'Amalia', 'Rahmawati', 'Indah', 'Permata', 'Intan', 'Chelsea', 'Olivia', 
+            'Shofia', 'Retno', 'Hartati', 'Sulastri', 'Endang', 'Wahyuningsih', 'Ningsih', 'Puspita'
+        ];
+        
+        $lastNames = [
+            'Pratama', 'Rahmawati', 'Santoso', 'Indah', 'Wijaya', 'Wulandari', 'Ramadhan', 'Hidayat', 
+            'Lestari', 'Saputra', 'Nugroho', 'Utami', 'Wibowo', 'Prasetyo', 'Setiawan', 'Cahyono', 
+            'Kusuma', 'Maulana', 'Kurniawan', 'Gunawan', 'Susanto', 'Hermawan', 'Subagyo', 'Sulistyo', 
+            'Sudarsono', 'Wahyudi', 'Wiguna', 'Dirga', 'Kamil', 'Kahfi', 'Pradana', 'Amiruddin', 
+            'Ramdani', 'Siregar', 'Nasution', 'Harahap', 'Lubis', 'Ginting', 'Sinaga', 'Simanjuntak', 
+            'Situmorang', 'Hutagalung', 'Pohan', 'Tanjung', 'Gumilang', 'Budiman', 'Rahayu', 'Saraswati'
+        ];
+
+        $isMale = ($i % 2 !== 0);
+        $firstList = $isMale ? $firstNamesMale : $firstNamesFemale;
+
+        $hash = crc32($jurusanNama . '-teacher-' . $i);
+        
+        $firstIdx = abs($hash) % count($firstList);
+        $lastIdx = abs($hash + $i * 13) % count($lastNames);
+
+        $firstName = $firstList[$firstIdx];
+        $lastName = $lastNames[$lastIdx];
+
+        if (strcasecmp($firstName, $lastName) === 0) {
+            $lastName = $lastNames[($lastIdx + 1) % count($lastNames)];
+        }
+
+        return $firstName . ' ' . $lastName;
     }
 }

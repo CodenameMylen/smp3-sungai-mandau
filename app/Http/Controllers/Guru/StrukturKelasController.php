@@ -26,6 +26,8 @@ class StrukturKelasController extends Controller
         $teacher = $request->user()->teacher;
         $classIds = $this->manageableClassIds($teacher?->id);
 
+        $isWaliKelas = $teacher ? \App\Models\SchoolClass::where('wali_kelas_id', $teacher->id)->exists() : false;
+
         $classOptions = DB::table('school_classes')
             ->whereIn('id', $classIds)
             ->orderByDesc('tingkat')
@@ -97,6 +99,7 @@ class StrukturKelasController extends Controller
             'roleHolders' => $roleHolders,
             'anggota' => $anggota,
             'studentRoleMap' => $studentRoleMap,
+            'isWaliKelas' => $isWaliKelas,
         ]);
     }
 
@@ -191,12 +194,7 @@ class StrukturKelasController extends Controller
             ->where('wali_kelas_id', $teacherId)
             ->pluck('id');
 
-        $teachingClassIds = DB::table('teacher_subject_classes')
-            ->where('teacher_id', $teacherId)
-            ->pluck('school_class_id');
-
         return $waliClassIds
-            ->merge($teachingClassIds)
             ->map(fn ($id) => (int) $id)
             ->unique()
             ->sort()

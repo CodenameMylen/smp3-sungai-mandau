@@ -57,4 +57,9 @@ class Teacher extends Model
     {
         return $this->belongsTo(SubJurusan::class);
     }
+
+    public function waliKelasClasses(): \Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        return $this->hasMany(SchoolClass::class, 'wali_kelas_id');
+    }
 }

@@ -24,39 +24,75 @@
         </div>
     </section>
 
-    <section class="surface-card p-5">
-        <form method="GET" class="grid gap-3 lg:grid-cols-[280px_1fr_auto_auto]">
-            <select name="kelas_id" class="rounded-xl border-slate-300 text-sm focus:border-[var(--color-primary)] focus:ring-[var(--color-primary)]">
-                <option value="0">Semua kelas yang diampu</option>
-                @foreach($classOptions as $class)
-                    <option value="{{ $class->id }}" @selected($selectedClassId === (int) $class->id)>
-                        {{ $class->kelas_label }} | {{ ucfirst($class->semester) }} {{ $class->tahun_ajaran }}
-                    </option>
-                @endforeach
-            </select>
-            <input
-                type="text"
-                name="q"
-                value="{{ $q }}"
-                placeholder="Cari nama siswa, NIS, atau nama kelas"
-                class="rounded-xl border-slate-300 text-sm focus:border-[var(--color-primary)] focus:ring-[var(--color-primary)]"
-            >
-            <button class="btn-brand rounded-xl bg-[var(--color-primary)] px-4 py-2 text-sm font-semibold text-white">Terapkan</button>
-            <a href="{{ route('guru.siswa.index') }}" class="rounded-xl border border-slate-300 px-4 py-2 text-center text-sm font-semibold text-slate-700">Reset</a>
-        </form>
-    </section>
+    @if(null === $selectedClass)
+        @if($totalKelas === 0)
+            <section class="surface-card p-6">
+                <p class="rounded-xl bg-amber-50 px-4 py-3 text-sm text-amber-700">
+                    Anda belum memiliki kelas yang diampu. Silakan minta admin melakukan assign mapel-kelas terlebih dahulu.
+                </p>
+            </section>
+        @else
+            <section class="surface-card p-5">
+                <div class="mb-6">
+                    <h3 class="text-lg font-bold text-[var(--color-primary)]">Pilih Kelas yang Anda Ampu</h3>
+                    <p class="text-sm text-slate-500">Pilih salah satu kelas di bawah ini untuk melihat daftar siswanya.</p>
+                </div>
 
-    @if($totalKelas === 0)
-        <section class="surface-card p-6">
-            <p class="rounded-xl bg-amber-50 px-4 py-3 text-sm text-amber-700">
-                Anda belum memiliki kelas yang diampu. Silakan minta admin melakukan assign mapel-kelas terlebih dahulu.
-            </p>
-        </section>
+                <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                    @foreach($classOptions as $class)
+                        <a href="{{ route('guru.siswa.index', ['kelas_id' => $class->id]) }}" class="group relative flex flex-col justify-between overflow-hidden rounded-2xl border border-slate-200 bg-slate-50/50 p-5 transition-all duration-300 hover:border-[var(--color-primary)] hover:bg-white hover:shadow-lg hover:-translate-y-1">
+                            <div>
+                                <div class="flex items-start justify-between">
+                                    <span class="rounded-lg bg-[var(--color-primary)]/10 px-2.5 py-1 text-xs font-semibold text-[var(--color-primary)]">
+                                        {{ ucfirst($class->semester) }}
+                                    </span>
+                                    <svg class="h-5 w-5 text-slate-400 transition-transform duration-300 group-hover:translate-x-1 group-hover:text-[var(--color-primary)]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+                                    </svg>
+                                </div>
+                                <h3 class="mt-4 text-lg font-bold text-slate-900 group-hover:text-[var(--color-primary)]">
+                                    {{ $class->kelas_label }}
+                                </h3>
+                                <p class="mt-2 text-xs text-slate-500">
+                                    Tahun Ajaran: {{ $class->tahun_ajaran }}
+                                </p>
+                            </div>
+                        </a>
+                    @endforeach
+                </div>
+            </section>
+        @endif
     @else
         <section class="surface-card p-5">
-            <div class="mb-4 flex items-center justify-between gap-3">
-                <h3 class="text-lg font-bold text-[var(--color-primary)]">Daftar Siswa</h3>
-                <span class="rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-600">{{ $items->total() }} siswa</span>
+            <div class="mb-6 flex flex-wrap items-center justify-between gap-4 border-b border-slate-100 pb-5">
+                <div class="flex items-center gap-3">
+                    <a href="{{ route('guru.siswa.index') }}" class="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 transition-all hover:bg-slate-50 hover:text-slate-900">
+                        <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+                        </svg>
+                    </a>
+                    <div>
+                        <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Daftar Siswa</span>
+                        <h2 class="text-xl font-bold text-slate-900">{{ $selectedClass->kelas_label }} (Semester {{ ucfirst($selectedClass->semester) }} {{ $selectedClass->tahun_ajaran }})</h2>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2">
+                    <form method="GET" class="flex gap-2">
+                        <input type="hidden" name="kelas_id" value="{{ $selectedClassId }}">
+                        <input
+                            type="text"
+                            name="q"
+                            value="{{ $q }}"
+                            placeholder="Cari nama siswa atau NIS"
+                            class="rounded-xl border-slate-300 text-sm focus:border-[var(--color-primary)] focus:ring-[var(--color-primary)]"
+                        >
+                        <button class="btn-brand rounded-xl bg-[var(--color-primary)] px-4 py-2 text-sm font-semibold text-white">Cari</button>
+                        @if($q !== '')
+                            <a href="{{ route('guru.siswa.index', ['kelas_id' => $selectedClassId]) }}" class="rounded-xl border border-slate-300 px-4 py-2 text-center text-sm font-semibold text-slate-700">Reset</a>
+                        @endif
+                    </form>
+                    <a href="{{ route('guru.siswa.index') }}" class="rounded-xl border border-slate-300 px-4 py-2 text-center text-sm font-semibold text-slate-700 bg-white shadow-sm hover:bg-slate-50">Kembali</a>
+                </div>
             </div>
 
             <div class="overflow-x-auto">
@@ -97,5 +133,6 @@
             <div class="mt-4">{{ $items->links() }}</div>
         </section>
     @endif
+</div>
 </div>
 @endsection
