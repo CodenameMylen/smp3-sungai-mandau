@@ -30,4 +30,9 @@ class SchoolClass extends Model
     {
         return $this->hasMany(ClassOfficer::class);
     }
+
+    public function waliKelas(): BelongsTo
+    {
+        return $this->belongsTo(Teacher::class, 'wali_kelas_id');
+    }
 }

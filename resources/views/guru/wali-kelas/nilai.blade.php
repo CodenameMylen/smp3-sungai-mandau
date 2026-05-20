@@ -86,14 +86,27 @@
     </div>
 @else
     <div class="surface-card mt-6 p-5">
-        <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center justify-between gap-4">
             <div>
-                <p class="text-sm text-slate-600">Kelas Wali</p>
-                <p class="text-xl font-bold text-[var(--color-primary)]">{{ $selectedClass->kelas_label }}</p>
-                <p class="text-sm text-slate-600">Semester: {{ ucfirst($selectedClass->semester) }} | Tahun Ajaran: {{ $selectedClass->tahun_ajaran }}</p>
-                <p class="mt-1 text-sm text-slate-700">Siswa: <span class="font-semibold">{{ $selectedStudent->user?->name ?? '-' }}</span> ({{ $selectedStudent->nis ?? '-' }})</p>
+                <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Detail Nilai Siswa</p>
+                <h3 class="mt-1 text-2xl font-extrabold text-[var(--color-primary)]">{{ $selectedStudent->user?->name ?? '-' }}</h3>
+                <p class="text-sm font-medium text-slate-600 mt-1">NIS: {{ $selectedStudent->nis ?? '-' }}</p>
+                
+                <div class="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-500 border-t border-slate-100 pt-3">
+                    <div>
+                        <span class="font-semibold text-slate-700">Kelas Wali:</span> {{ $selectedClass->kelas_label }}
+                    </div>
+                    <div class="h-3 w-px bg-slate-200"></div>
+                    <div>
+                        <span class="font-semibold text-slate-700">Semester:</span> {{ ucfirst($selectedClass->semester) }}
+                    </div>
+                    <div class="h-3 w-px bg-slate-200"></div>
+                    <div>
+                        <span class="font-semibold text-slate-700">Tahun Ajaran:</span> {{ $selectedClass->tahun_ajaran }}
+                    </div>
+                </div>
             </div>
-            <a href="{{ route('guru.wali-kelas.nilai.index', ['kelas_id' => $selectedClass->id]) }}" class="rounded-lg border border-slate-300 px-3 py-2 text-sm font-semibold text-slate-700">
+            <a href="{{ route('guru.wali-kelas.nilai.index', ['kelas_id' => $selectedClass->id]) }}" class="rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-700 shadow-sm hover:bg-slate-50 transition">
                 Kembali ke Daftar Siswa
             </a>
         </div>
@@ -108,64 +121,76 @@
             </form>
 
             <div class="mt-4 overflow-x-auto">
-                <table class="w-full text-sm">
+                <table class="w-full min-w-[1020px] text-sm text-left">
                     <thead>
-                        <tr class="text-left text-slate-500">
-                            <th class="pb-3">Mata Pelajaran</th>
-                            <th class="pb-3">Guru Pengampu</th>
-                            <th class="pb-3">Tugas 1</th>
-                            <th class="pb-3">Tugas 2</th>
-                            <th class="pb-3">Tugas 3</th>
-                            <th class="pb-3">Tugas 4</th>
-                            <th class="pb-3">UTS</th>
-                            <th class="pb-3">UAS</th>
-                            <th class="pb-3">Nilai Akhir</th>
-                            <th class="pb-3">Akreditasi</th>
-                            <th class="pb-3 text-right">Aksi</th>
+                        <tr class="text-slate-500 border-b border-slate-200">
+                            <th class="px-4 pb-3 font-semibold text-slate-600">Mata Pelajaran</th>
+                            <th class="px-4 pb-3 font-semibold text-slate-600">Guru Pengampu</th>
+                            <th class="px-2 pb-3 font-semibold text-center w-24 text-slate-600">Tugas 1</th>
+                            <th class="px-2 pb-3 font-semibold text-center w-24 text-slate-600">Tugas 2</th>
+                            <th class="px-2 pb-3 font-semibold text-center w-24 text-slate-600">Tugas 3</th>
+                            <th class="px-2 pb-3 font-semibold text-center w-24 text-slate-600">Tugas 4</th>
+                            <th class="px-2 pb-3 font-semibold text-center w-24 text-slate-600">UTS</th>
+                            <th class="px-2 pb-3 font-semibold text-center w-24 text-slate-600">UAS</th>
+                            <th class="px-2 pb-3 font-semibold text-center w-24 text-slate-600">Nilai Akhir</th>
+                            <th class="px-2 pb-3 font-semibold text-center w-24 text-slate-600">Akreditasi</th>
+                            <th class="px-4 pb-3 font-semibold text-right w-24 text-slate-600">Aksi</th>
                         </tr>
                     </thead>
-                    <tbody>
+                    <tbody class="divide-y divide-slate-100 bg-white">
                         @forelse($subjects as $subject)
-                            <tr class="border-t border-slate-200 align-top">
-                                <td class="py-3">
-                                    <p class="font-semibold text-slate-900">{{ $subject->nama_mapel }}</p>
-                                    <p class="text-xs text-slate-500">{{ $subject->kode_mapel }}</p>
+                            <tr class="hover:bg-slate-50/40 align-middle">
+                                <td class="px-4 py-4">
+                                    <p class="font-bold text-slate-800">{{ $subject->nama_mapel }}</p>
+                                    <p class="text-[11px] font-medium text-slate-400 mt-0.5">{{ $subject->kode_mapel }}</p>
                                 </td>
-                                <td class="py-3 text-slate-700">{{ $subject->nama_guru }}</td>
+                                <td class="px-4 py-4 text-slate-600 font-medium">{{ $subject->nama_guru }}</td>
                                 @php($formId = 'nilai-form-'.$subject->teacher_subject_class_id.'-'.$selectedStudent->id)
-                                <td class="py-3">
-                                    <input form="{{ $formId }}" type="number" step="0.01" min="0" max="100" name="tugas_1" value="{{ $subject->tugas_1 }}" class="w-20 rounded-lg border-slate-300 text-xs" required>
+                                <td class="px-2 py-4 text-center">
+                                    <input form="{{ $formId }}" type="number" step="0.01" min="0" max="100" name="tugas_1" value="{{ $subject->tugas_1 }}" class="w-16 rounded-xl border-slate-200 text-center text-xs focus:border-[var(--color-primary)] focus:ring-[var(--color-primary)] shadow-sm" required>
                                 </td>
-                                <td class="py-3">
-                                    <input form="{{ $formId }}" type="number" step="0.01" min="0" max="100" name="tugas_2" value="{{ $subject->tugas_2 }}" class="w-20 rounded-lg border-slate-300 text-xs" required>
+                                <td class="px-2 py-4 text-center">
+                                    <input form="{{ $formId }}" type="number" step="0.01" min="0" max="100" name="tugas_2" value="{{ $subject->tugas_2 }}" class="w-16 rounded-xl border-slate-200 text-center text-xs focus:border-[var(--color-primary)] focus:ring-[var(--color-primary)] shadow-sm" required>
                                 </td>
-                                <td class="py-3">
-                                    <input form="{{ $formId }}" type="number" step="0.01" min="0" max="100" name="tugas_3" value="{{ $subject->tugas_3 }}" class="w-20 rounded-lg border-slate-300 text-xs" required>
+                                <td class="px-2 py-4 text-center">
+                                    <input form="{{ $formId }}" type="number" step="0.01" min="0" max="100" name="tugas_3" value="{{ $subject->tugas_3 }}" class="w-16 rounded-xl border-slate-200 text-center text-xs focus:border-[var(--color-primary)] focus:ring-[var(--color-primary)] shadow-sm" required>
                                 </td>
-                                <td class="py-3">
-                                    <input form="{{ $formId }}" type="number" step="0.01" min="0" max="100" name="tugas_4" value="{{ $subject->tugas_4 }}" class="w-20 rounded-lg border-slate-300 text-xs" required>
+                                <td class="px-2 py-4 text-center">
+                                    <input form="{{ $formId }}" type="number" step="0.01" min="0" max="100" name="tugas_4" value="{{ $subject->tugas_4 }}" class="w-16 rounded-xl border-slate-200 text-center text-xs focus:border-[var(--color-primary)] focus:ring-[var(--color-primary)] shadow-sm" required>
                                 </td>
-                                <td class="py-3">
-                                    <input form="{{ $formId }}" type="number" step="0.01" min="0" max="100" name="uts" value="{{ $subject->uts }}" class="w-20 rounded-lg border-slate-300 text-xs" required>
+                                <td class="px-2 py-4 text-center">
+                                    <input form="{{ $formId }}" type="number" step="0.01" min="0" max="100" name="uts" value="{{ $subject->uts }}" class="w-16 rounded-xl border-slate-200 text-center text-xs focus:border-[var(--color-primary)] focus:ring-[var(--color-primary)] shadow-sm" required>
                                 </td>
-                                <td class="py-3">
-                                    <input form="{{ $formId }}" type="number" step="0.01" min="0" max="100" name="uas" value="{{ $subject->uas }}" class="w-20 rounded-lg border-slate-300 text-xs" required>
+                                <td class="px-2 py-4 text-center">
+                                    <input form="{{ $formId }}" type="number" step="0.01" min="0" max="100" name="uas" value="{{ $subject->uas }}" class="w-16 rounded-xl border-slate-200 text-center text-xs focus:border-[var(--color-primary)] focus:ring-[var(--color-primary)] shadow-sm" required>
                                 </td>
-                                <td class="py-3 text-slate-700">{{ $subject->nilai_akhir !== null ? number_format($subject->nilai_akhir, 2) : '-' }}</td>
-                                <td class="py-3 text-slate-700">{{ $subject->akreditasi ?: '-' }}</td>
-                                <td class="py-3 text-right">
+                                <td class="px-2 py-4 text-center font-bold text-slate-800">
+                                    {{ $subject->nilai_akhir !== null ? number_format($subject->nilai_akhir, 2) : '-' }}
+                                </td>
+                                <td class="px-2 py-4 text-center">
+                                    @if($subject->akreditasi)
+                                        <span class="inline-flex rounded-lg px-2.5 py-0.5 text-xs font-bold {{ $subject->nilai_akhir >= 75 ? 'bg-emerald-50 text-emerald-600' : 'bg-rose-50 text-rose-600' }}">
+                                            {{ $subject->akreditasi }}
+                                        </span>
+                                    @else
+                                        <span class="text-slate-400 font-medium">-</span>
+                                    @endif
+                                </td>
+                                <td class="px-4 py-4 text-right">
                                     <form id="{{ $formId }}" method="POST" action="{{ route('guru.wali-kelas.nilai.store') }}" class="inline">
                                         @csrf
                                         <input type="hidden" name="teacher_subject_class_id" value="{{ $subject->teacher_subject_class_id }}">
                                         <input type="hidden" name="student_id" value="{{ $selectedStudent->id }}">
-                                        <button class="rounded-lg bg-slate-800 px-3 py-1.5 text-xs font-semibold text-white">Simpan</button>
+                                        <button class="rounded-xl bg-[var(--color-primary)] hover:bg-[var(--color-primary)]/90 px-4 py-2 text-xs font-bold text-white shadow-sm transition">
+                                            Simpan
+                                        </button>
                                     </form>
                                 </td>
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="11" class="py-6 text-center text-slate-500">
-                                    {{ $q !== '' ? 'Siswa tidak ditemukan.' : 'Belum ada data siswa pada kelas ini.' }}
+                                <td colspan="11" class="px-4 py-8 text-center text-slate-400 font-medium">
+                                    {{ $q !== '' ? 'Mata pelajaran tidak ditemukan.' : 'Belum ada data mata pelajaran pada kelas ini.' }}
                                 </td>
                             </tr>
                         @endforelse

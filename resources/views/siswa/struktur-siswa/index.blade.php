@@ -131,7 +131,11 @@
     <section class="surface-card p-5">
         <h2 class="text-lg font-bold text-[var(--color-primary)]">Struktur Organisasi Siswa Kelas</h2>
         <p class="mt-1 text-sm text-slate-600">Halaman ini bersifat informasi. Pengelolaan jabatan dilakukan oleh guru.</p>
-        <p class="mt-2 text-sm text-slate-700">Kelas: <span class="font-semibold text-slate-900">{{ $className ?? '-' }}</span></p>
+        <div class="mt-2.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-slate-700">
+            <p>Kelas: <span class="font-semibold text-slate-900">{{ $className ?? '-' }}</span></p>
+            <span class="hidden sm:inline text-slate-300">|</span>
+            <p>Wali Kelas: <span class="font-semibold text-slate-900">{{ $waliKelasName }}</span></p>
+        </div>
     </section>
 
     <section class="surface-card p-5">

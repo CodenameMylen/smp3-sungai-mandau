@@ -19,7 +19,7 @@ class StrukturSiswaController extends Controller
 
     public function index(Request $request): View
     {
-        $student = $request->user()->student?->load('schoolClass');
+        $student = $request->user()->student?->load('schoolClass.waliKelas.user');
         $classId = $student?->school_class_id;
 
         $officers = collect();
@@ -54,6 +54,7 @@ class StrukturSiswaController extends Controller
 
         return view('siswa.struktur-siswa.index', [
             'className' => $student?->schoolClass?->nama,
+            'waliKelasName' => $student?->schoolClass?->waliKelas?->user?->name ?? 'Belum ditunjuk',
             'roleLabels' => self::ROLE_LABELS,
             'roleHolders' => $roleHolders,
             'anggota' => $anggota,
