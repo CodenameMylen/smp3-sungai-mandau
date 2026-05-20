@@ -8,6 +8,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\View\View;
+use App\Http\Controllers\Auth\AdminTwoFactorController;
 
 class AuthenticatedSessionController extends Controller
 {
@@ -42,7 +43,9 @@ class AuthenticatedSessionController extends Controller
         return match ($role) {
             'siswa' => redirect()->route('siswa.dashboard'),
             'guru' => redirect()->route('guru.dashboard'),
-            default => redirect()->route('admin.dashboard'),
+            'pendaftar' => redirect()->route('pendaftar.dashboard'),
+            'administrasi' => redirect()->route('admin.dashboard'),
+            default => redirect()->route('home'),
         };
     }
 

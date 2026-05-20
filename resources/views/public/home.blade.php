@@ -12,7 +12,7 @@
             <h1 class="mt-4 text-3xl font-extrabold leading-tight lg:text-6xl">SMK ADIWIYATA SIAP LEPAS LANDAS MENUJU SMK MODERN</h1>
             <p class="mt-4 text-sm text-slate-100 lg:text-base">Pendidikan vokasi unggul berbasis industri, karakter, dan kompetensi masa depan.</p>
             <div class="mt-8 flex flex-wrap gap-3">
-                <a href="{{ route('daftar-siswa.create') }}" class="rounded-xl bg-[var(--color-accent)] px-6 py-3 text-sm font-bold text-[var(--color-primary)]">DAFTAR PPDB MASUK SEKOLAH</a>
+                <a href="{{ route('pendaftar.daftar-siswa.create') }}" class="rounded-xl bg-[var(--color-accent)] px-6 py-3 text-sm font-bold text-[var(--color-primary)]">DAFTAR PPDB MASUK SEKOLAH</a>
                 <a href="{{ route('program-keahlian.index') }}" class="rounded-xl border border-white/60 px-6 py-3 text-sm font-bold">LIHAT JURUSAN</a>
             </div>
         </div>
@@ -201,7 +201,7 @@
                 <h3 class="text-lg font-bold text-white mb-2">Daftar Sekarang</h3>
                 <p class="text-xs text-slate-300 mb-6">Pendaftaran Gelombang I dibuka hingga kuota selesai.</p>
                 <div class="flex flex-col gap-3">
-                    <a href="{{ route('daftar-siswa.create') }}" class="flex items-center justify-center rounded-xl bg-[var(--color-accent)] px-6 py-3.5 text-center text-sm font-bold text-[var(--color-primary)] shadow-md hover:scale-[1.02] active:scale-[0.98] transition duration-200">
+                    <a href="{{ route('pendaftar.daftar-siswa.create') }}" class="flex items-center justify-center rounded-xl bg-[var(--color-accent)] px-6 py-3.5 text-center text-sm font-bold text-[var(--color-primary)] shadow-md hover:scale-[1.02] active:scale-[0.98] transition duration-200">
                         MULAI DAFTAR PPDB SISWA BARU
                     </a>
                     <a href="{{ route('login') }}" class="flex items-center justify-center rounded-xl border border-white/30 hover:border-white/60 hover:bg-white/5 px-6 py-3.5 text-center text-sm font-semibold text-white transition duration-200">

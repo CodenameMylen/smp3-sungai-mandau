@@ -25,6 +25,11 @@ class RoleSeeder extends Seeder
                 'slug' => 'siswa',
                 'deskripsi' => 'Peserta didik',
             ],
+            [
+                'nama' => 'Pendaftar',
+                'slug' => 'pendaftar',
+                'deskripsi' => 'Calon siswa atau guru baru yang sedang mendaftar',
+            ],
         ];
 
         foreach ($roles as $role) {

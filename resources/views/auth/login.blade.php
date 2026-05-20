@@ -49,6 +49,15 @@
                 Masuk ke Sistem
             </x-primary-button>
         </div>
+
+        <div class="mt-4 text-center">
+            <p class="text-sm text-slate-600">
+                Belum punya akun? 
+                <a href="{{ route('register') }}" class="font-bold text-[var(--color-primary)] hover:text-indigo-500 transition">
+                    Daftar Akun PPDB
+                </a>
+            </p>
+        </div>
     </form>
 </x-guest-layout>
 

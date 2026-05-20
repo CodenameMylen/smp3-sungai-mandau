@@ -144,6 +144,34 @@ class HomeController extends Controller
         ]);
     }
 
+    public function ppdbRanking(): View
+    {
+        $jurusans = \App\Models\Jurusan::query()->orderBy('kode')->get(['id', 'kode', 'nama', 'kuota_ppdb']);
+        $selectedJurusanId = (int) request()->integer('jurusan_id', 0);
+
+        $rankingQuery = \App\Models\StudentRegistration::query()
+            ->with(['jurusan:id,kode,nama', 'subJurusan:id,jurusan_id,kode,nama'])
+            ->whereNotNull('nilai_rata_rata')
+            ->whereIn('status', ['pending', 'approved'])
+            ->when($selectedJurusanId > 0, fn ($q) => $q->where('jurusan_id', $selectedJurusanId))
+            ->orderByDesc('nilai_rata_rata')
+            ->orderBy('created_at');
+
+        $registrations = $rankingQuery->paginate(20)->withQueryString();
+
+        // Hitung kuota jurusan terpilih
+        $selectedJurusan = $jurusans->firstWhere('id', $selectedJurusanId);
+        $quota = $selectedJurusan ? $selectedJurusan->kuota_ppdb : 0;
+
+        return view('public.ppdb-ranking', [
+            'jurusans'          => $jurusans,
+            'selectedJurusanId' => $selectedJurusanId,
+            'selectedJurusan'   => $selectedJurusan,
+            'registrations'     => $registrations,
+            'quota'             => $quota,
+        ]);
+    }
+
     private function resolveJurusanImage(string $namaJurusan): string
     {
         $nama = Str::lower($namaJurusan);

@@ -11,9 +11,12 @@ class Jurusan extends Model
 {
     use HasFactory;
 
-    protected $fillable = ['kode', 'nama', 'slug', 'deskripsi', 'is_active'];
+    protected $fillable = ['kode', 'nama', 'slug', 'deskripsi', 'is_active', 'kuota_ppdb'];
 
-    protected $casts = ['is_active' => 'boolean'];
+    protected $casts = [
+        'is_active' => 'boolean',
+        'kuota_ppdb' => 'integer',
+    ];
 
     public function subJurusans(): HasMany
     {

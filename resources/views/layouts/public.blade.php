@@ -83,11 +83,11 @@
                     </a>
                     <div class="public-dropdown-panel invisible absolute left-0 top-full z-50 mt-3 w-52 rounded-xl p-2 opacity-0 transition-all duration-200 group-hover:visible group-hover:opacity-100">
                         <a href="{{ route('layanan.index') }}" class="block rounded-lg px-3 py-2 text-[0.78rem] font-semibold text-slate-700 transition hover:bg-slate-100 hover:text-[var(--color-primary)]">Layanan Sekolah</a>
-                        <a href="{{ route('daftar-siswa.create') }}" class="block rounded-lg px-3 py-2 text-[0.78rem] font-semibold text-slate-700 transition hover:bg-slate-100 hover:text-[var(--color-primary)]">Daftar PPDB Masuk Sekolah</a>
+                        <a href="{{ route('ppdb.ranking') }}" class="block rounded-lg px-3 py-2 text-[0.78rem] font-semibold text-slate-700 transition hover:bg-slate-100 hover:text-[var(--color-primary)]">Daftar PPDB Masuk Sekolah</a>
                     </div>
                 </div>
 
-                <a href="{{ route('daftar-siswa.create') }}" class="rounded-xl bg-[var(--color-accent)] px-4 py-2 text-[0.78rem] font-bold text-[var(--color-primary)] shadow-sm hover:brightness-95 transition">DAFTAR PPDB</a>
+                <a href="{{ route('ppdb.ranking') }}" class="rounded-xl bg-[var(--color-accent)] px-4 py-2 text-[0.78rem] font-bold text-[var(--color-primary)] shadow-sm hover:brightness-95 transition">DAFTAR PPDB</a>
 
                 @auth
                     <a href="{{ route('dashboard') }}" class="rounded-xl bg-[var(--color-primary)] px-4 py-2 text-[0.78rem] font-bold text-white">DASHBOARD</a>
@@ -139,10 +139,10 @@
                 </button>
                 <div x-cloak x-show="layananOpen" class="space-y-1 pl-3">
                     <a href="{{ route('layanan.index') }}" class="block rounded-lg px-3 py-2 text-sm text-slate-600">Layanan Sekolah</a>
-                    <a href="{{ route('daftar-siswa.create') }}" class="block rounded-lg px-3 py-2 text-sm text-slate-600">Daftar PPDB Masuk Sekolah</a>
+                    <a href="{{ route('ppdb.ranking') }}" class="block rounded-lg px-3 py-2 text-sm text-slate-600">Daftar PPDB Masuk Sekolah</a>
                 </div>
 
-                <a href="{{ route('daftar-siswa.create') }}" class="mt-2 block rounded-lg bg-[var(--color-accent)] px-3 py-2 text-center text-sm font-bold text-[var(--color-primary)]">Daftar PPDB</a>
+                <a href="{{ route('ppdb.ranking') }}" class="mt-2 block rounded-lg bg-[var(--color-accent)] px-3 py-2 text-center text-sm font-bold text-[var(--color-primary)]">Daftar PPDB</a>
 
                 @auth
                     <a href="{{ route('dashboard') }}" class="mt-2 block rounded-lg bg-[var(--color-primary)] px-3 py-2 text-center text-sm font-semibold text-white">Dashboard</a>
@@ -185,7 +185,7 @@
                     <li><a href="{{ route('home') }}">Home</a></li>
                     <li><a href="{{ route('program-keahlian.index') }}">Program Keahlian</a></li>
                     <li><a href="{{ route('berita.index') }}">Berita</a></li>
-                    <li><a href="{{ route('daftar-siswa.create') }}">Daftar PPDB Masuk Sekolah</a></li>
+                    <li><a href="{{ route('ppdb.ranking') }}">Daftar PPDB Masuk Sekolah</a></li>
                     <li><a href="{{ route('ekstrakurikuler.index') }}">Ekstrakurikuler</a></li>
                 </ul>
             </div>

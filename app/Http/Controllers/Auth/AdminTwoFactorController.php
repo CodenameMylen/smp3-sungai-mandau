@@ -74,7 +74,11 @@ class AdminTwoFactorController extends Controller
             return redirect()->route('login');
         }
 
-        $this->createChallenge($request);
+        $code = $this->createChallenge($request);
+
+        if (app()->environment('local', 'development')) {
+            return back()->with('status', 'Kode verifikasi baru dikirim (mode lokal): ' . $code);
+        }
 
         return back()->with('status', 'Kode verifikasi baru sudah dikirim.');
     }

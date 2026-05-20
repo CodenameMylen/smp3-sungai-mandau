@@ -12,10 +12,13 @@ use Illuminate\View\View;
 
 class StudentRegistrationController extends Controller
 {
-    private const PPDB_QUOTA_PER_JURUSAN = 100;
-
-    public function create(Request $request): View
+    public function create(Request $request)
     {
+        $registration = StudentRegistration::where('user_id', auth()->id())->first();
+        if ($registration && $registration->status !== 'revision_requested') {
+            return redirect()->route('pendaftar.dashboard')->with('error', 'Anda sudah mendaftar dan tidak dapat mengisi form lagi.');
+        }
+
         $jurusans = Jurusan::query()->with('subJurusans')->orderBy('kode')->get();
         $defaultJurusanId = (int) ($jurusans->first()?->id ?? 0);
         $selectedRankingJurusanId = (int) $request->integer('ranking_jurusan_id', $defaultJurusanId);
@@ -23,6 +26,9 @@ class StudentRegistrationController extends Controller
         if (! $jurusans->pluck('id')->contains($selectedRankingJurusanId)) {
             $selectedRankingJurusanId = $defaultJurusanId;
         }
+
+        $selectedJurusan = $jurusans->firstWhere('id', $selectedRankingJurusanId);
+        $kuotaPerJurusan = $selectedJurusan ? $selectedJurusan->kuota_ppdb : 100;
 
         $rankingQuery = StudentRegistration::query()
             ->where('jurusan_id', $selectedRankingJurusanId)
@@ -32,7 +38,7 @@ class StudentRegistrationController extends Controller
         $rankedRegistrations = (clone $rankingQuery)
             ->orderByDesc('nilai_rata_rata')
             ->orderBy('created_at')
-            ->limit(self::PPDB_QUOTA_PER_JURUSAN)
+            ->limit($kuotaPerJurusan)
             ->get([
                 'id',
                 'nama_lengkap',
@@ -48,7 +54,7 @@ class StudentRegistrationController extends Controller
         $nilaiBatasLolos = (clone $rankingQuery)
             ->orderByDesc('nilai_rata_rata')
             ->orderBy('created_at')
-            ->skip(self::PPDB_QUOTA_PER_JURUSAN - 1)
+            ->skip($kuotaPerJurusan - 1)
             ->value('nilai_rata_rata');
 
         $registeredStudents = StudentRegistration::query()
@@ -64,18 +70,24 @@ class StudentRegistrationController extends Controller
             ->withQueryString();
 
         return view('public.daftar-siswa', [
+            'registration' => $registration,
             'jurusans' => $jurusans,
             'selectedRankingJurusanId' => $selectedRankingJurusanId,
             'rankedRegistrations' => $rankedRegistrations,
             'registeredStudents' => $registeredStudents,
             'totalPendaftarJurusan' => $totalPendaftarJurusan,
             'nilaiBatasLolos' => $nilaiBatasLolos,
-            'kuotaPerJurusan' => self::PPDB_QUOTA_PER_JURUSAN,
+            'kuotaPerJurusan' => $kuotaPerJurusan,
         ]);
     }
 
     public function store(StudentRegistrationRequest $request): RedirectResponse
     {
+        $existing = StudentRegistration::where('user_id', auth()->id())->first();
+        if ($existing && $existing->status !== 'revision_requested') {
+            return redirect()->route('pendaftar.dashboard')->with('error', 'Pendaftaran hanya bisa dilakukan satu kali.');
+        }
+
         $data = $request->validated();
 
         $nilaiBahasaIndonesia = (float) $data['nilai_bahasa_indonesia'];
@@ -90,12 +102,27 @@ class StudentRegistrationController extends Controller
             $nilaiBahasaInggris
         ) / 4, 2);
 
-        $data['foto'] = $request->file('foto')->store('registrasi/siswa/foto', 'public');
-        $data['file_kk'] = $request->file('file_kk')->store('registrasi/siswa/kk', 'public');
-        $data['file_ijazah_smp'] = $request->file('file_ijazah_smp')->store('registrasi/siswa/ijazah', 'public');
+        $data['user_id'] = auth()->id();
 
-        StudentRegistration::query()->create($data);
+        if ($request->hasFile('foto')) {
+            $data['foto'] = $request->file('foto')->store('registrasi/siswa/foto', 'public');
+        }
+        if ($request->hasFile('file_kk')) {
+            $data['file_kk'] = $request->file('file_kk')->store('registrasi/siswa/kk', 'public');
+        }
+        if ($request->hasFile('file_ijazah_smp')) {
+            $data['file_ijazah_smp'] = $request->file('file_ijazah_smp')->store('registrasi/siswa/ijazah', 'public');
+        }
 
-        return redirect()->route('daftar-siswa.create')->with('success', 'Pendaftaran siswa berhasil dikirim. Tunggu verifikasi admin.');
+        if ($existing && $existing->status === 'revision_requested') {
+            $data['status'] = 'pending';
+            $existing->update($data);
+            $msg = 'Revisi pendaftaran siswa berhasil dikirim. Tunggu verifikasi admin.';
+        } else {
+            StudentRegistration::create($data);
+            $msg = 'Pendaftaran siswa berhasil dikirim. Tunggu verifikasi admin.';
+        }
+
+        return redirect()->route('pendaftar.dashboard')->with('success', $msg);
     }
 }

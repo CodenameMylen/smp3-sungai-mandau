@@ -19,11 +19,9 @@ use Illuminate\View\View;
 
 class PpdbController extends Controller
 {
-    private const PPDB_QUOTA_PER_JURUSAN = 100;
-
     public function index(Request $request): View
     {
-        $jurusans = Jurusan::query()->orderBy('kode')->get(['id', 'kode', 'nama']);
+        $jurusans = Jurusan::query()->orderBy('kode')->get(['id', 'kode', 'nama', 'kuota_ppdb']);
         $selectedJurusanId = (int) $request->integer('jurusan_id', 0);
         $selectedStatus = (string) $request->string('status', '');
 
@@ -34,7 +32,7 @@ class PpdbController extends Controller
             ])
             ->whereNotNull('nilai_rata_rata')
             ->when($selectedJurusanId > 0, fn (Builder $query) => $query->where('jurusan_id', $selectedJurusanId))
-            ->when(in_array($selectedStatus, ['pending', 'approved', 'rejected'], true), fn (Builder $query) => $query->where('status', $selectedStatus))
+            ->when(in_array($selectedStatus, ['pending', 'approved', 'rejected', 'revision_requested'], true), fn (Builder $query) => $query->where('status', $selectedStatus))
             ->orderByDesc('nilai_rata_rata')
             ->orderBy('created_at');
 
@@ -51,11 +49,14 @@ class PpdbController extends Controller
                 continue;
             }
 
+            $jurusan = $jurusans->firstWhere('id', $registration->jurusan_id);
+            $quota = $jurusan ? $jurusan->kuota_ppdb : 100;
+
             $rank = $this->calculateJurusanRank($registration);
             $rankingInfo[$registration->id] = [
                 'rank' => $rank,
-                'is_within_quota' => $rank <= self::PPDB_QUOTA_PER_JURUSAN,
-                'cutoff_score' => $this->cutoffScore((int) $registration->jurusan_id),
+                'is_within_quota' => $rank <= $quota,
+                'cutoff_score' => $this->cutoffScore((int) $registration->jurusan_id, $quota),
             ];
         }
 
@@ -68,12 +69,13 @@ class PpdbController extends Controller
                 continue;
             }
 
+            $quota = $jurusan->kuota_ppdb;
             $jurusanStatistics[] = [
                 'jurusan' => $jurusan,
                 'total' => $total,
                 'top_score' => (clone $jurusanBase)->orderByDesc('nilai_rata_rata')->value('nilai_rata_rata'),
-                'cutoff_score' => $this->cutoffScore((int) $jurusan->id),
-                'accepted_count' => min(self::PPDB_QUOTA_PER_JURUSAN, $total),
+                'cutoff_score' => $this->cutoffScore((int) $jurusan->id, $quota),
+                'accepted_count' => min($quota, $total),
             ];
         }
 
@@ -81,12 +83,26 @@ class PpdbController extends Controller
             'jurusans' => $jurusans,
             'selectedJurusanId' => $selectedJurusanId,
             'selectedStatus' => $selectedStatus,
-            'quotaPerJurusan' => self::PPDB_QUOTA_PER_JURUSAN,
             'studentRegistrations' => $studentRegistrations,
             'rankingInfo' => $rankingInfo,
             'jurusanStatistics' => $jurusanStatistics,
             'teacherRegistrations' => TeacherRegistration::query()->latest()->paginate(10),
         ]);
+    }
+
+    public function updateQuota(Request $request): RedirectResponse
+    {
+        $request->validate([
+            'jurusan_id' => ['required', 'exists:jurusans,id'],
+            'kuota_ppdb' => ['required', 'integer', 'min:1', 'max:10000'],
+        ]);
+
+        $jurusan = Jurusan::findOrFail($request->input('jurusan_id'));
+        $jurusan->update([
+            'kuota_ppdb' => $request->input('kuota_ppdb'),
+        ]);
+
+        return back()->with('success', 'Kuota PPDB untuk jurusan ' . $jurusan->nama . ' berhasil diperbarui menjadi ' . $jurusan->kuota_ppdb . ' siswa.');
     }
 
     public function approveStudent(Request $request, StudentRegistration $registration): RedirectResponse
@@ -95,11 +111,56 @@ class PpdbController extends Controller
             return back()->with('error', 'Pendaftar belum memiliki data jurusan atau nilai yang valid.');
         }
 
+        $jurusan = Jurusan::find($registration->jurusan_id);
+        $quota = $jurusan ? $jurusan->kuota_ppdb : 100;
+
         $rank = $this->calculateJurusanRank($registration);
-        if ($rank > self::PPDB_QUOTA_PER_JURUSAN) {
-            return back()->with('error', 'Pendaftar berada di peringkat '.$rank.' jurusan dan berada di luar kuota '.self::PPDB_QUOTA_PER_JURUSAN.' siswa.');
+        if ($rank > $quota) {
+            return back()->with('error', 'Pendaftar berada di peringkat '.$rank.' jurusan dan berada di luar kuota '.$quota.' siswa.');
         }
 
+        $this->executeStudentApproval($request->user()->id, $registration);
+
+        return back()->with('success', 'Pendaftar siswa disetujui dan email kredensial dikirim.');
+    }
+
+    public function approveAllWithinQuota(Request $request): RedirectResponse
+    {
+        $selectedJurusanId = (int) $request->input('jurusan_id', 0);
+        if ($selectedJurusanId <= 0) {
+            return back()->with('error', 'Silakan pilih jurusan spesifik terlebih dahulu untuk melakukan persetujuan massal.');
+        }
+
+        $jurusan = Jurusan::findOrFail($selectedJurusanId);
+        $quota = $jurusan->kuota_ppdb;
+
+        // Dapatkan pendaftar berstatus pending yang memiliki nilai rata-rata
+        $pendingRegistrations = StudentRegistration::query()
+            ->where('jurusan_id', $selectedJurusanId)
+            ->where('status', 'pending')
+            ->whereNotNull('nilai_rata_rata')
+            ->orderByDesc('nilai_rata_rata')
+            ->orderBy('created_at')
+            ->get();
+
+        $approvedCount = 0;
+        foreach ($pendingRegistrations as $registration) {
+            $rank = $this->calculateJurusanRank($registration);
+            if ($rank <= $quota) {
+                $this->executeStudentApproval($request->user()->id, $registration);
+                $approvedCount++;
+            }
+        }
+
+        if ($approvedCount === 0) {
+            return back()->with('info', 'Tidak ada pendaftar berstatus pending yang berada di dalam kuota untuk jurusan ini.');
+        }
+
+        return back()->with('success', $approvedCount . ' siswa dalam kuota peringkat teratas berhasil disetujui.');
+    }
+
+    private function executeStudentApproval(int $executorId, StudentRegistration $registration): void
+    {
         $role = Role::query()->where('slug', 'siswa')->firstOrFail();
         $password = Str::password(10);
         $nis = $this->generateStudentId();
@@ -132,9 +193,12 @@ class PpdbController extends Controller
         );
 
         $registration->update([
-            'status' => 'approved',
-            'reviewed_at' => now(),
-            'reviewed_by' => $request->user()->id,
+            'status'                  => 'approved',
+            'reviewed_at'             => now(),
+            'reviewed_by'             => $executorId,
+            'assigned_nisn'           => $nis,
+            'assigned_nomor_induk'    => $nis,
+            'assigned_password_hint'  => $password,
         ]);
 
         SendCredentialEmailJob::dispatch(
@@ -145,8 +209,6 @@ class PpdbController extends Controller
             $password,
             route('login')
         );
-
-        return back()->with('success', 'Pendaftar siswa disetujui dan email kredensial dikirim.');
     }
 
     public function approveTeacher(Request $request, TeacherRegistration $registration): RedirectResponse
@@ -205,7 +267,21 @@ class PpdbController extends Controller
             'catatan' => $request->input('catatan'),
         ]);
 
-        return back()->with('success', 'Pendaftaran siswa ditolak.');
+        return back()->with('success', 'Pendaftaran siswa berhasil ditolak.');
+    }
+
+    public function requestRevisionStudent(Request $request, StudentRegistration $registration): RedirectResponse
+    {
+        $request->validate(['catatan' => ['required', 'string', 'max:1000']]);
+
+        $registration->update([
+            'status' => 'revision_requested',
+            'reviewed_at' => now(),
+            'reviewed_by' => $request->user()->id,
+            'catatan' => $request->input('catatan'),
+        ]);
+
+        return back()->with('success', 'Permintaan revisi berhasil dikirim ke pendaftar.');
     }
 
     public function rejectTeacher(Request $request, TeacherRegistration $registration): RedirectResponse
@@ -217,7 +293,21 @@ class PpdbController extends Controller
             'catatan' => $request->input('catatan'),
         ]);
 
-        return back()->with('success', 'Pendaftaran guru ditolak.');
+        return back()->with('success', 'Pendaftaran guru berhasil ditolak.');
+    }
+
+    public function requestRevisionTeacher(Request $request, TeacherRegistration $registration): RedirectResponse
+    {
+        $request->validate(['catatan' => ['required', 'string', 'max:1000']]);
+
+        $registration->update([
+            'status' => 'revision_requested',
+            'reviewed_at' => now(),
+            'reviewed_by' => $request->user()->id,
+            'catatan' => $request->input('catatan'),
+        ]);
+
+        return back()->with('success', 'Permintaan revisi berhasil dikirim ke pendaftar guru.');
     }
 
     private function generateStudentId(): string
@@ -238,12 +328,12 @@ class PpdbController extends Controller
             ->whereIn('status', ['pending', 'approved']);
     }
 
-    private function cutoffScore(int $jurusanId): ?float
+    private function cutoffScore(int $jurusanId, int $quota): ?float
     {
         $cutoff = $this->jurusanRankingBase($jurusanId)
             ->orderByDesc('nilai_rata_rata')
             ->orderBy('created_at')
-            ->skip(self::PPDB_QUOTA_PER_JURUSAN - 1)
+            ->skip($quota - 1)
             ->value('nilai_rata_rata');
 
         return $cutoff !== null ? (float) $cutoff : null;

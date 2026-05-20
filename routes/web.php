@@ -47,11 +47,8 @@ Route::get('/program-keahlian/{jurusan:slug}', [HomeController::class, 'programK
 Route::get('/pendidik', [HomeController::class, 'pendidik'])->name('pendidik.index');
 Route::get('/layanan', [HomeController::class, 'layanan'])->name('layanan.index');
 Route::get('/ekstrakurikuler', [HomeController::class, 'ekstrakurikuler'])->name('ekstrakurikuler.index');
+Route::get('/ppdb-ranking', [HomeController::class, 'ppdbRanking'])->name('ppdb.ranking');
 
-Route::get('/daftar-guru', [TeacherRegistrationController::class, 'create'])->name('daftar-guru.create');
-Route::post('/daftar-guru', [TeacherRegistrationController::class, 'store'])->name('daftar-guru.store');
-Route::get('/daftar-siswa', [StudentRegistrationController::class, 'create'])->name('daftar-siswa.create');
-Route::post('/daftar-siswa', [StudentRegistrationController::class, 'store'])->name('daftar-siswa.store');
 Route::post('/webhook/payment/{provider}', [PaymentWebhookController::class, 'handle'])
     ->middleware('throttle:webhook')
     ->name('webhook.payment.handle');
@@ -60,13 +57,29 @@ Route::middleware('auth')->group(function () {
     Route::get('/dashboard', function () {
         $role = auth()->user()->role?->slug;
 
+        if (!$role) {
+            $role = 'pendaftar';
+        }
+
         return match ($role) {
             'siswa' => redirect()->route('siswa.dashboard'),
             'guru' => redirect()->route('guru.dashboard'),
             'administrasi' => redirect()->route('admin.dashboard'),
+            'pendaftar' => redirect()->route('pendaftar.dashboard'),
             default => abort(403, 'Role tidak valid atau Anda tidak memiliki akses.'),
         };
     })->name('dashboard');
+});
+
+Route::prefix('pendaftar')->name('pendaftar.')->middleware(['auth', 'role:pendaftar'])->group(function () {
+    Route::get('/dashboard', [\App\Http\Controllers\Pendaftar\DashboardController::class, 'index'])->name('dashboard');
+    
+    // Form Pendaftaran (hanya untuk role pendaftar)
+    Route::get('/daftar-guru', [TeacherRegistrationController::class, 'create'])->name('daftar-guru.create');
+    Route::post('/daftar-guru', [TeacherRegistrationController::class, 'store'])->name('daftar-guru.store');
+    
+    Route::get('/daftar-siswa', [StudentRegistrationController::class, 'create'])->name('daftar-siswa.create');
+    Route::post('/daftar-siswa', [StudentRegistrationController::class, 'store'])->name('daftar-siswa.store');
 });
 
 Route::prefix('siswa')->name('siswa.')->middleware(['auth', 'role:siswa', 'throttle:sensitive'])->group(function () {
@@ -140,10 +153,14 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'role:administrasi',
     Route::delete('/hari-libur/{schoolHoliday}', [AdminHariLiburController::class, 'destroy'])->name('hari-libur.destroy');
 
     Route::get('/ppdb', [AdminPpdbController::class, 'index'])->name('ppdb.index');
+    Route::post('/ppdb/quota', [AdminPpdbController::class, 'updateQuota'])->name('ppdb.quota.update');
+    Route::post('/ppdb/siswa/approve-all-quota', [AdminPpdbController::class, 'approveAllWithinQuota'])->name('ppdb.siswa.approve-all-quota');
     Route::post('/ppdb/siswa/{registration}/approve', [AdminPpdbController::class, 'approveStudent'])->name('ppdb.siswa.approve');
     Route::post('/ppdb/guru/{registration}/approve', [AdminPpdbController::class, 'approveTeacher'])->name('ppdb.guru.approve');
     Route::post('/ppdb/siswa/{registration}/reject', [AdminPpdbController::class, 'rejectStudent'])->name('ppdb.siswa.reject');
     Route::post('/ppdb/guru/{registration}/reject', [AdminPpdbController::class, 'rejectTeacher'])->name('ppdb.guru.reject');
+    Route::post('/ppdb/siswa/{registration}/revision', [AdminPpdbController::class, 'requestRevisionStudent'])->name('ppdb.siswa.revision');
+    Route::post('/ppdb/guru/{registration}/revision', [AdminPpdbController::class, 'requestRevisionTeacher'])->name('ppdb.guru.revision');
 
     Route::get('/profil-sekolah', [ProfilSekolahController::class, 'edit'])->name('profil-sekolah.edit');
     Route::put('/profil-sekolah', [ProfilSekolahController::class, 'update'])->name('profil-sekolah.update');

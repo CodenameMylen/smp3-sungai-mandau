@@ -11,6 +11,7 @@ class StudentRegistration extends Model
     use HasFactory;
 
     protected $fillable = [
+        'user_id',
         'nama_lengkap',
         'email',
         'tempat_lahir',
@@ -32,6 +33,9 @@ class StudentRegistration extends Model
         'reviewed_at',
         'reviewed_by',
         'catatan',
+        'assigned_nisn',
+        'assigned_nomor_induk',
+        'assigned_password_hint',
     ];
 
     protected $casts = [

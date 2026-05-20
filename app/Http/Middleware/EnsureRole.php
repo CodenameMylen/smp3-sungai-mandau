@@ -15,7 +15,7 @@ class EnsureRole
             abort(403, 'Anda tidak memiliki akses.');
         }
 
-        $role = $request->user()->role?->slug;
+        $role = $request->user()->role?->slug ?? 'pendaftar';
 
         if (! in_array($role, $roles, true)) {
             if ($request->expectsJson()) {
