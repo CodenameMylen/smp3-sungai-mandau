@@ -60,6 +60,23 @@ class HomeController extends Controller
         ]);
     }
 
+    public function beritaShow(News $news): View
+    {
+        abort_unless($news->is_published, 404);
+
+        $otherNews = News::query()
+            ->where('is_published', true)
+            ->where('id', '!=', $news->id)
+            ->latest()
+            ->take(5)
+            ->get();
+
+        return view('public.berita-show', [
+            'news' => $news,
+            'otherNews' => $otherNews,
+        ]);
+    }
+
     public function programKeahlian(): View
     {
         $selectedBidang = (string) request()->query('bidang', 'all');

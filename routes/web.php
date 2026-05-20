@@ -11,6 +11,7 @@ use App\Http\Controllers\Admin\KelasController as AdminKelasController;
 use App\Http\Controllers\Admin\PencapaianController as AdminPencapaianController;
 use App\Http\Controllers\Admin\PpdbController as AdminPpdbController;
 use App\Http\Controllers\Admin\ProfilSekolahController;
+use App\Http\Controllers\Admin\ResetController as AdminResetController;
 use App\Http\Controllers\Admin\SiswaController as AdminSiswaController;
 use App\Http\Controllers\Public\HomeController;
 use App\Http\Controllers\Public\StudentRegistrationController;
@@ -40,6 +41,7 @@ use Illuminate\Support\Facades\Route;
 Route::get('/', [HomeController::class, 'index'])->name('home');
 Route::get('/about', [HomeController::class, 'about'])->name('about');
 Route::get('/berita', [HomeController::class, 'berita'])->name('berita.index');
+Route::get('/berita/{news:slug}', [HomeController::class, 'beritaShow'])->name('berita.show');
 Route::get('/program-keahlian', [HomeController::class, 'programKeahlian'])->name('program-keahlian.index');
 Route::get('/program-keahlian/{jurusan:slug}', [HomeController::class, 'programKeahlianShow'])->name('program-keahlian.show');
 Route::get('/pendidik', [HomeController::class, 'pendidik'])->name('pendidik.index');
@@ -145,6 +147,9 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'role:administrasi',
 
     Route::get('/profil-sekolah', [ProfilSekolahController::class, 'edit'])->name('profil-sekolah.edit');
     Route::put('/profil-sekolah', [ProfilSekolahController::class, 'update'])->name('profil-sekolah.update');
+
+    Route::get('/reset-sistem', [AdminResetController::class, 'index'])->name('reset-sistem.index');
+    Route::post('/reset-sistem', [AdminResetController::class, 'reset'])->name('reset-sistem.reset');
 });
 
 require __DIR__.'/auth.php';

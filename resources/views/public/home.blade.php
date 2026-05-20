@@ -59,7 +59,7 @@
             <article class="card-hover rounded-2xl border border-slate-200 bg-white p-5">
                 <h3 class="line-clamp-2 text-lg font-semibold text-slate-900">{{ $item->judul }}</h3>
                 <p class="mt-2 line-clamp-3 text-sm text-slate-600">{{ \Illuminate\Support\Str::limit($item->ringkasan ?: $item->konten, 130) }}</p>
-                <a href="{{ route('berita.index') }}" class="mt-4 inline-block text-sm font-semibold text-[var(--color-primary)]">Baca Selengkapnya</a>
+                <a href="{{ route('berita.show', $item->slug) }}" class="mt-4 inline-block text-sm font-semibold text-[var(--color-primary)] hover:underline">Baca Selengkapnya</a>
             </article>
         @empty
             <p class="text-sm text-slate-500">Belum ada berita.</p>
@@ -150,12 +150,66 @@
     </div>
 </section>
 
-<section class="mt-12 rounded-3xl bg-gradient-to-r from-slate-100 to-slate-200 p-7">
-    <h2 class="text-2xl font-bold text-[var(--color-primary)]">Informasi PPDB</h2>
-    <p class="mt-2 text-sm text-slate-700">Pendaftaran peserta didik baru dibuka secara online dengan proses verifikasi administrasi oleh tim sekolah.</p>
-    <div class="mt-5 flex flex-wrap gap-3">
-        <a href="{{ route('daftar-siswa.create') }}" class="rounded-xl bg-[var(--color-primary)] px-5 py-3 text-sm font-semibold text-white">Daftar PPDB Masuk Sekolah</a>
-        <a href="{{ route('login') }}" class="rounded-xl border border-[var(--color-primary)] px-5 py-3 text-sm font-semibold text-[var(--color-primary)]">Masuk Sistem</a>
+<section class="mt-12 overflow-hidden rounded-[2rem] bg-gradient-to-br from-[var(--color-primary)] to-[#162a44] p-8 text-white shadow-lg lg:p-12">
+    <div class="grid gap-8 lg:grid-cols-12 items-center">
+        <div class="lg:col-span-7">
+            <span class="rounded-full bg-[var(--color-accent)]/20 px-4 py-1.5 text-xs font-bold uppercase tracking-wider text-[var(--color-accent)]">
+                Penerimaan Peserta Didik Baru (PPDB)
+            </span>
+            <h2 class="mt-4 text-3xl font-extrabold tracking-tight lg:text-4xl">
+                Siap Menjadi Bagian dari SMK Modern?
+            </h2>
+            <p class="mt-3 text-sm text-slate-300 lg:text-base leading-relaxed">
+                Pendaftaran peserta didik baru kini dapat dilakukan dengan mudah secara online. Ikuti alur pendaftaran di bawah ini untuk memulai langkah sukses Anda.
+            </p>
+            
+            <!-- Flow / Steps -->
+            <div class="mt-8 grid gap-4 sm:grid-cols-2">
+                <div class="flex gap-3.5">
+                    <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[var(--color-accent)] text-xs font-extrabold text-[var(--color-primary)]">1</span>
+                    <div>
+                        <h4 class="text-sm font-bold text-white">Isi Formulir</h4>
+                        <p class="mt-1 text-xs text-slate-300">Klik tombol pendaftaran untuk melengkapi data diri & berkas secara online.</p>
+                    </div>
+                </div>
+                <div class="flex gap-3.5">
+                    <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[var(--color-accent)] text-xs font-extrabold text-[var(--color-primary)]">2</span>
+                    <div>
+                        <h4 class="text-sm font-bold text-white">Verifikasi Data</h4>
+                        <p class="mt-1 text-xs text-slate-300">Tim panitia PPDB kami akan menyeleksi berkas administrasi Anda.</p>
+                    </div>
+                </div>
+                <div class="flex gap-3.5">
+                    <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[var(--color-accent)] text-xs font-extrabold text-[var(--color-primary)]">3</span>
+                    <div>
+                        <h4 class="text-sm font-bold text-white">Cek Kelulusan</h4>
+                        <p class="mt-1 text-xs text-slate-300">Pantau pengumuman hasil kelulusan langsung di panel PPDB.</p>
+                    </div>
+                </div>
+                <div class="flex gap-3.5">
+                    <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[var(--color-accent)] text-xs font-extrabold text-[var(--color-primary)]">4</span>
+                    <div>
+                        <h4 class="text-sm font-bold text-white">Login & Belajar</h4>
+                        <p class="mt-1 text-xs text-slate-300">Setelah diterima, masuk dengan Nomor Induk Anda untuk memulai studi.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="flex flex-col gap-4 lg:col-span-5 lg:pl-6">
+            <div class="rounded-2xl bg-white/5 border border-white/10 p-6 backdrop-blur-sm">
+                <h3 class="text-lg font-bold text-white mb-2">Daftar Sekarang</h3>
+                <p class="text-xs text-slate-300 mb-6">Pendaftaran Gelombang I dibuka hingga kuota selesai.</p>
+                <div class="flex flex-col gap-3">
+                    <a href="{{ route('daftar-siswa.create') }}" class="flex items-center justify-center rounded-xl bg-[var(--color-accent)] px-6 py-3.5 text-center text-sm font-bold text-[var(--color-primary)] shadow-md hover:scale-[1.02] active:scale-[0.98] transition duration-200">
+                        MULAI DAFTAR PPDB SISWA BARU
+                    </a>
+                    <a href="{{ route('login') }}" class="flex items-center justify-center rounded-xl border border-white/30 hover:border-white/60 hover:bg-white/5 px-6 py-3.5 text-center text-sm font-semibold text-white transition duration-200">
+                        Masuk ke Sistem (Jika Sudah Punya Akun)
+                    </a>
+                </div>
+            </div>
+        </div>
     </div>
 </section>
 @endsection

@@ -87,6 +87,8 @@
                     </div>
                 </div>
 
+                <a href="{{ route('daftar-siswa.create') }}" class="rounded-xl bg-[var(--color-accent)] px-4 py-2 text-[0.78rem] font-bold text-[var(--color-primary)] shadow-sm hover:brightness-95 transition">DAFTAR PPDB</a>
+
                 @auth
                     <a href="{{ route('dashboard') }}" class="rounded-xl bg-[var(--color-primary)] px-4 py-2 text-[0.78rem] font-bold text-white">DASHBOARD</a>
                 @else
@@ -140,6 +142,8 @@
                     <a href="{{ route('daftar-siswa.create') }}" class="block rounded-lg px-3 py-2 text-sm text-slate-600">Daftar PPDB Masuk Sekolah</a>
                 </div>
 
+                <a href="{{ route('daftar-siswa.create') }}" class="mt-2 block rounded-lg bg-[var(--color-accent)] px-3 py-2 text-center text-sm font-bold text-[var(--color-primary)]">Daftar PPDB</a>
+
                 @auth
                     <a href="{{ route('dashboard') }}" class="mt-2 block rounded-lg bg-[var(--color-primary)] px-3 py-2 text-center text-sm font-semibold text-white">Dashboard</a>
                 @else
@@ -157,7 +161,15 @@
         <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
             <h3 class="text-lg font-bold text-[var(--color-primary)]">Lokasi Sekolah</h3>
             <p class="mt-2 text-sm text-slate-600">Jl. Melati No. 88, Kel. Sukamaju, Kec. Harmoni, Pekanbaru, Riau 28282</p>
-            <div class="mt-4 rounded-xl bg-slate-100 p-4 text-sm text-slate-500">Area peta lokasi sekolah</div>
+            <div class="mt-4 overflow-hidden rounded-xl h-[320px] shadow-inner border border-slate-100">
+                <iframe 
+                    class="w-full h-full border-0"
+                    src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d127672.84661706697!2d101.35823126743159!3d0.5103444983050858!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x31d5ac561d36d4f5%3A0xe5c147743d5440c9!2sPekanbaru%2C%20Riau!5e0!3m2!1sid!2sid!4v1716186450000!5m2!1sid!2sid"
+                    allowfullscreen="" 
+                    loading="lazy" 
+                    referrerpolicy="no-referrer-when-downgrade">
+                </iframe>
+            </div>
         </div>
     </section>
 
