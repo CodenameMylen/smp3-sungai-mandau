@@ -11,7 +11,7 @@
     <div class="absolute inset-0 bg-gradient-to-r from-[rgba(17,35,58,.88)] via-[rgba(17,35,58,.7)] to-[rgba(17,35,58,.4)]"></div>
     <div class="absolute inset-0 px-6 py-14 text-white lg:px-12">
         <p class="text-xs font-semibold uppercase tracking-[0.2em] text-[var(--color-accent)]">Tentang Kami</p>
-        <h1 class="mt-3 max-w-3xl text-3xl font-extrabold leading-tight lg:text-5xl">SMK Adiwiyata Membangun Generasi Vokasi yang Siap Kerja dan Berkarakter</h1>
+        <h1 class="mt-3 max-w-3xl text-3xl font-extrabold leading-tight lg:text-5xl">SMP Negeri 3 Sungai Mandau Membangun Generasi Berprestasi dan Berkarakter</h1>
         <p class="mt-4 max-w-3xl text-sm text-slate-100 lg:text-base">
             Halaman ini berisi profil sementara untuk kebutuhan pengembangan awal website. Konten dapat diperbarui sesuai data resmi sekolah kapan saja.
         </p>
@@ -28,7 +28,7 @@
         >
         <h2 class="text-lg font-bold text-[var(--color-primary)]">Asal Usul Sekolah</h2>
         <p class="mt-3 text-sm leading-7 text-slate-600">
-            SMK Adiwiyata dirintis oleh tokoh pendidikan dan dunia industri setempat pada awal tahun 2000-an untuk menjawab kebutuhan tenaga terampil tingkat menengah.
+            SMP Negeri 3 Sungai Mandau merupakan sekolah menengah pertama di Kecamatan Sungai Mandau, Kabupaten Siak, Provinsi Riau yang berkomitmen memberikan layanan pendidikan berkualitas.
             Pada tahap awal, sekolah fokus pada bidang teknik dasar dan pembinaan karakter kerja.
         </p>
     </article>
@@ -54,7 +54,7 @@
         >
         <h2 class="text-lg font-bold text-[var(--color-primary)]">Arah Masa Depan</h2>
         <p class="mt-3 text-sm leading-7 text-slate-600">
-            SMK Adiwiyata menargetkan diri sebagai pusat pendidikan vokasi modern yang mengintegrasikan literasi digital, budaya mutu, dan inovasi teknologi
+            SMP Negeri 3 Sungai Mandau menargetkan diri sebagai sekolah yang mengintegrasikan literasi digital, budaya mutu, dan pembentukan karakter Profil Pelajar Pancasila
             agar lulusan mampu bersaing di dunia kerja maupun perguruan tinggi.
         </p>
     </article>

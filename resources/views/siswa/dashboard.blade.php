@@ -3,6 +3,18 @@
 @section('heading', 'Dashboard Siswa')
 @section('sidebar') @include('siswa.partials.sidebar') @endsection
 @section('content')
+<div class="mb-6 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+    <div class="grid items-center md:grid-cols-12">
+        <div class="md:col-span-5">
+            <img src="{{ asset('assets/home/guru-smpn3.jpg') }}" alt="Dewan Guru SMP Negeri 3 Sungai Mandau" class="h-48 w-full object-cover object-center md:h-52">
+        </div>
+        <div class="p-5 md:col-span-7">
+            <p class="text-xs font-semibold uppercase tracking-[0.15em] text-[var(--color-accent)]">SMP Negeri 3 Sungai Mandau</p>
+            <h2 class="mt-1 text-xl font-bold text-[var(--color-primary)]">Selamat Datang, {{ auth()->user()->name }}</h2>
+            <p class="mt-2 text-sm text-slate-600">Pantau jadwal pelajaran, absensi, tugas, dan informasi akademik Tahun Pelajaran 2025 / 2026.</p>
+        </div>
+    </div>
+</div>
 <div class="grid gap-4 md:grid-cols-3">
     <div class="surface-card p-5">
         <p class="text-xs font-semibold uppercase tracking-[0.12em] text-slate-500">Jadwal</p>

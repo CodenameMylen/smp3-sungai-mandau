@@ -19,13 +19,18 @@ class HomeController extends Controller
         'Kepala Sekolah' => 1,
         'Wakil Kepala Sekolah Bidang Kurikulum' => 2,
         'Wakil Kepala Sekolah Bidang Kesiswaan' => 3,
-        'Wakil Kepala Sekolah Bidang Humas' => 4,
-        'Wakil Kepala Sekolah Bidang Sarana Prasarana' => 5,
-        'Kepala Tata Usaha' => 6,
-        'Kepala Perpustakaan' => 7,
-        'Kepala Jurusan' => 8,
-        'Koordinator BK' => 9,
-        'Guru Mata Pelajaran' => 10,
+        'Wakil Kepala Sekolah Bidang Sarpras' => 4,
+        'Komite Sekolah' => 5,
+        'Kepala Laboratorium' => 6,
+        'Administrasi Kesiswaan' => 7,
+        'Tata Usaha' => 8,
+        'Operator Layanan Operasional' => 9,
+        'Pembina OSIS & Wali Kelas VIII' => 10,
+        'Koordinator Kokurikuler' => 11,
+        'Guru UKS & Wali Kelas IX' => 12,
+        'Wali Kelas VII' => 13,
+        'Keamanan' => 14,
+        'Guru Mata Pelajaran' => 15,
     ];
 
     public function index(): View
@@ -39,8 +44,8 @@ class HomeController extends Controller
         return view('public.home', [
             'berita' => News::query()->where('is_published', true)->latest()->paginate(6),
             'jurusanPilihan' => $jurusanPilihan,
-            'teachers' => Teacher::query()->with('user', 'jurusan')->paginate(8),
-            'strukturInti' => $strukturInti->take(4),
+            'teachers' => Teacher::query()->with('user', 'jurusan')->orderBy('urutan_struktur')->paginate(15),
+            'strukturInti' => $strukturInti->take(8),
             'beasiswas' => Scholarship::query()->where('is_active', true)->latest()->get(),
             'layanans' => SchoolService::query()->where('is_active', true)->get(),
             'ekskuls' => Extracurricular::query()->with('achievements')->where('is_active', true)->get(),
@@ -122,7 +127,7 @@ class HomeController extends Controller
         ['strukturInti' => $strukturInti, 'kepalaJurusans' => $kepalaJurusans] = $this->getStrukturData();
 
         return view('public.pendidik', [
-            'teachers' => Teacher::query()->with('user', 'jurusan')->paginate(12),
+            'teachers' => Teacher::query()->with('user', 'jurusan')->orderBy('urutan_struktur')->paginate(20),
             'jurusans' => Jurusan::query()->orderBy('kode')->get(),
             'strukturInti' => $strukturInti,
             'kepalaJurusans' => $kepalaJurusans,
@@ -231,7 +236,7 @@ class HomeController extends Controller
 
     private function jabatanRankSql(string $column): string
     {
-        $headOfDepartmentRank = self::JABATAN_PRIORITY['Kepala Jurusan'];
+        $headOfDepartmentRank = self::JABATAN_PRIORITY['Kepala Jurusan'] ?? 99;
         $fallbackRank = 99;
         $parts = ["CASE"];
 

@@ -38,28 +38,28 @@
         </div>
         <div class="rounded-2xl border border-slate-100 bg-white p-5 shadow-sm">
             <span class="inline-flex rounded-lg bg-emerald-50 p-2 text-emerald-600">
-                <span class="text-sm font-black">X</span>
+                <span class="text-sm font-black">VII</span>
             </span>
             <div class="mt-4">
-                <p class="text-xs font-semibold text-slate-500 uppercase tracking-wide">Kelas X (Tingkat 10)</p>
+                <p class="text-xs font-semibold text-slate-500 uppercase tracking-wide">Kelas VII (Tingkat 7)</p>
                 <p class="mt-1 text-2xl font-bold text-[var(--color-primary)]">{{ $xCount }} <span class="text-xs font-normal text-slate-400">({{ $xCount * 48 }} Kuota PPDB)</span></p>
             </div>
         </div>
         <div class="rounded-2xl border border-slate-100 bg-white p-5 shadow-sm">
             <span class="inline-flex rounded-lg bg-amber-50 p-2 text-amber-600">
-                <span class="text-sm font-black">XI</span>
+                <span class="text-sm font-black">VIII</span>
             </span>
             <div class="mt-4">
-                <p class="text-xs font-semibold text-slate-500 uppercase tracking-wide">Kelas XI (Tingkat 11)</p>
+                <p class="text-xs font-semibold text-slate-500 uppercase tracking-wide">Kelas VIII (Tingkat 8)</p>
                 <p class="mt-1 text-2xl font-bold text-[var(--color-primary)]">{{ $xiCount }}</p>
             </div>
         </div>
         <div class="rounded-2xl border border-slate-100 bg-white p-5 shadow-sm">
             <span class="inline-flex rounded-lg bg-rose-50 p-2 text-rose-600">
-                <span class="text-sm font-black">XII</span>
+                <span class="text-sm font-black">IX</span>
             </span>
             <div class="mt-4">
-                <p class="text-xs font-semibold text-slate-500 uppercase tracking-wide">Kelas XII (Tingkat 12)</p>
+                <p class="text-xs font-semibold text-slate-500 uppercase tracking-wide">Kelas IX (Tingkat 9)</p>
                 <p class="mt-1 text-2xl font-bold text-[var(--color-primary)]">{{ $xiiCount }}</p>
             </div>
         </div>
@@ -98,7 +98,7 @@
                             </td>
                             <td class="px-6 py-4">
                                 <span class="inline-flex rounded-full px-2.5 py-1 text-xs font-bold @if($item->tingkat == 1) bg-emerald-100 text-emerald-800 @elseif($item->tingkat == 2) bg-amber-100 text-amber-800 @else bg-rose-100 text-rose-800 @endif">
-                                    Tingkat {{ $item->tingkat == 1 ? 'X' : ($item->tingkat == 2 ? 'XI' : 'XII') }}
+                                    Kelas {{ $item->tingkat == 1 ? 'VII' : ($item->tingkat == 2 ? 'VIII' : 'IX') }}
                                 </span>
                             </td>
                             <td class="px-6 py-4 text-slate-700">

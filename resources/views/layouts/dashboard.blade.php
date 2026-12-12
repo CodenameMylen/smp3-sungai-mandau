@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>@yield('title', 'Dashboard SMK Adiwiyata')</title>
+    <title>@yield('title', 'Dashboard SMPN 3 Sungai Mandau')</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Poppins:wght@500;600;700&display=swap" rel="stylesheet">
@@ -19,8 +19,8 @@
         >
             <div class="flex h-16 items-center justify-between border-b border-white/10 px-4">
                 <a href="/" class="flex items-center gap-3 overflow-hidden">
-                    <span class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[var(--color-accent)] font-bold text-[var(--color-primary)]">SA</span>
-                    <span class="text-base font-semibold">SMK Adiwiyata</span>
+                    <span class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[var(--color-accent)] font-bold text-[var(--color-primary)]">S3</span>
+                    <span class="text-base font-semibold">SMPN 3 Sungai Mandau</span>
                 </a>
             </div>
             <nav class="sidebar-nav space-y-1.5 overflow-y-auto p-4 text-sm">
@@ -56,7 +56,7 @@
                 @yield('content')
             </main>
             <footer class="border-t border-slate-200 bg-white/70 px-4 py-4 text-center text-sm text-slate-500 lg:px-8">
-                (c) {{ date('Y') }} SMK Adiwiyata. Seluruh hak cipta dilindungi.
+                (c) {{ date('Y') }} SMP Negeri 3 Sungai Mandau. Seluruh hak cipta dilindungi.
             </footer>
         </div>
     </div>

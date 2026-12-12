@@ -1,36 +1,30 @@
 @extends('layouts.public')
 @section('title', 'Pendidik')
 @section('content')
-<section class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm lg:p-8">
-    <p class="text-xs font-semibold uppercase tracking-[0.2em] text-slate-500">Struktur Organisasi</p>
-    <h1 class="mt-2 text-3xl font-bold text-[var(--color-primary)]">Struktur Jabatan SMK Adiwiyata</h1>
-    <p class="mt-3 max-w-3xl text-sm text-slate-600">Susunan pejabat sekolah ditampilkan dari data manajemen guru. Informasi kepala jurusan diurutkan berdasarkan program keahlian.</p>
+<section class="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm">
+    <div class="relative h-64 w-full lg:h-80">
+        <img src="{{ asset('assets/home/guru-smpn3.jpg') }}" alt="Dewan Guru SMP Negeri 3 Sungai Mandau" class="h-full w-full object-cover object-center">
+        <div class="absolute inset-0 bg-gradient-to-t from-slate-900/75 via-slate-900/20 to-transparent"></div>
+        <div class="absolute bottom-5 left-6 right-6 text-white">
+            <p class="text-xs font-semibold uppercase tracking-[0.2em] text-[var(--color-accent)]">Kecamatan Sungai Mandau • Kabupaten Siak</p>
+            <h1 class="mt-1 text-2xl font-bold lg:text-3xl">Struktur Organisasi SMP Negeri 3 Sungai Mandau</h1>
+            <p class="mt-1 text-xs text-slate-200 lg:text-sm">Tahun Pelajaran 2025 / 2026</p>
+        </div>
+    </div>
+    <div class="p-6 lg:p-8">
+    <p class="max-w-3xl text-sm text-slate-600">Susunan pejabat, wali kelas, dan tenaga kependidikan SMP Negeri 3 Sungai Mandau.</p>
 
     <div class="mt-6 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
         @forelse($strukturInti as $person)
             <article class="card-hover rounded-2xl border border-slate-200 bg-slate-50 p-4">
                 <p class="text-xs font-semibold uppercase tracking-[0.2em] text-[var(--color-accent)]">{{ $person->jabatan_struktural }}</p>
                 <h2 class="mt-2 text-lg font-bold text-slate-900">{{ $person->user?->name }}</h2>
-                <p class="mt-1 text-sm text-slate-600">{{ $person->jurusan?->nama ?? 'Unit Sekolah' }}</p>
+                <p class="mt-1 text-xs font-medium text-slate-600">{{ $person->nip ? 'NIP. '.$person->nip : 'Non-ASN / Komite' }}</p>
             </article>
         @empty
             <p class="text-sm text-slate-500">Data struktur inti belum diatur oleh admin.</p>
         @endforelse
     </div>
-
-    <div class="mt-8">
-        <h2 class="text-xl font-bold text-[var(--color-primary)]">Kepala Jurusan</h2>
-        <div class="mt-4 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-            @forelse($kepalaJurusans as $kaprodi)
-                <article class="card-hover rounded-2xl border border-slate-200 bg-white p-4">
-                    <p class="text-xs font-semibold uppercase tracking-[0.2em] text-slate-500">{{ $kaprodi->jurusan?->nama ?? '-' }}</p>
-                    <h3 class="mt-2 text-base font-bold text-slate-900">{{ $kaprodi->user?->name }}</h3>
-                    <p class="mt-1 text-sm text-slate-600">{{ $kaprodi->jabatan_struktural ?: 'Kepala Jurusan' }}</p>
-                </article>
-            @empty
-                <p class="text-sm text-slate-500">Data kepala jurusan belum diatur.</p>
-            @endforelse
-        </div>
     </div>
 </section>
 

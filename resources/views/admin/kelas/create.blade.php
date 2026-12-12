@@ -36,9 +36,9 @@
             <!-- Nama Kelas -->
             <div class="space-y-1.5 md:col-span-2">
                 <label for="nama" class="text-xs font-bold text-slate-700 uppercase tracking-wide">Nama Kelas</label>
-                <input type="text" name="nama" id="nama" value="{{ old('nama') }}" placeholder="Contoh: X TJKT C" required
+                <input type="text" name="nama" id="nama" value="{{ old('nama') }}" placeholder="Contoh: Kelas VII" required
                     class="w-full rounded-xl border-slate-300 text-sm focus:ring-[var(--color-primary)] focus:border-[var(--color-primary)]">
-                <p class="text-[10px] text-slate-400">Gunakan format standar seperti 'X TJKT C' atau 'XI PPLG A'.</p>
+                <p class="text-[10px] text-slate-400">Gunakan format standar seperti 'Kelas VII', 'Kelas VIII', atau 'Kelas IX'.</p>
             </div>
 
             <!-- Tingkat -->
@@ -46,12 +46,12 @@
                 <label for="tingkat" class="text-xs font-bold text-slate-700 uppercase tracking-wide">Tingkat / Grade</label>
                 <select name="tingkat" id="tingkat" required
                     class="w-full rounded-xl border-slate-300 text-sm focus:ring-[var(--color-primary)] focus:border-[var(--color-primary)]">
-                    <option value="1" @selected(old('tingkat') == 1)>Tingkat X (Sepuluh)</option>
-                    <option value="2" @selected(old('tingkat') == 2)>Tingkat XI (Sebelas)</option>
-                    <option value="3" @selected(old('tingkat') == 3)>Tingkat XII (Duabelas)</option>
+                    <option value="1" @selected(old('tingkat') == 1)>Kelas VII (Tujuh)</option>
+                    <option value="2" @selected(old('tingkat') == 2)>Kelas VIII (Delapan)</option>
+                    <option value="3" @selected(old('tingkat') == 3)>Kelas IX (Sembilan)</option>
                 </select>
                 <p class="text-[10px] text-emerald-600 font-semibold mt-1">
-                    * Catatan: Menambahkan kelas baru di Tingkat X akan otomatis menambah kuota PPDB jurusan terkait sebesar 48 siswa.
+                    * Catatan: Menambahkan kelas baru di Tingkat VII akan otomatis menambah kuota PPDB program terkait.
                 </p>
             </div>
 

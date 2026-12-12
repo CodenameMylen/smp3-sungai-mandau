@@ -13,91 +13,9 @@ class JurusanSeeder extends Seeder
         $items = [
             [
                 'kode' => '1',
-                'nama' => 'Teknik Konstruksi & Perumahan',
+                'nama' => 'Program Reguler (Kurikulum Merdeka)',
                 'sub' => [
-                    ['kode' => '1.1', 'nama' => 'Teknik Konstruksi dan Perumahan'],
-                ],
-            ],
-            [
-                'kode' => '2',
-                'nama' => 'Desain Permodelan & Informasi Bangunan',
-                'sub' => [
-                    ['kode' => '2.1', 'nama' => 'Desain Pemodelan dan Informasi Bangunan'],
-                ],
-            ],
-            [
-                'kode' => '3',
-                'nama' => 'Teknik Mesin',
-                'sub' => [
-                    ['kode' => '3.1', 'nama' => 'Teknik Pemesinan'],
-                ],
-            ],
-            [
-                'kode' => '4',
-                'nama' => 'Teknik Otomotif',
-                'sub' => [
-                    ['kode' => '4.1', 'nama' => 'Teknik Kendaraan Ringan'],
-                    ['kode' => '4.2', 'nama' => 'Teknik Sepeda Motor'],
-                    ['kode' => '4.3', 'nama' => 'Teknik Bodi Kendaraan Ringan'],
-                ],
-            ],
-            [
-                'kode' => '5',
-                'nama' => 'Teknik Pengelasan & Fabrikasi Logam',
-                'sub' => [
-                    ['kode' => '5.1', 'nama' => 'Teknik Pengelasan'],
-                ],
-            ],
-            [
-                'kode' => '6',
-                'nama' => 'Elektronika',
-                'sub' => [
-                    ['kode' => '6.1', 'nama' => 'Teknik Audio Video'],
-                    ['kode' => '6.2', 'nama' => 'Teknik Elektronika Industri'],
-                ],
-            ],
-            [
-                'kode' => '7',
-                'nama' => 'Kimia Analisis',
-                'sub' => [
-                    ['kode' => '7.1', 'nama' => 'Analisis Pengujian Laboratorium'],
-                ],
-            ],
-            [
-                'kode' => '8',
-                'nama' => 'Teknik Kimia Industri',
-                'sub' => [
-                    ['kode' => '8.1', 'nama' => 'Teknik Kimia Industri'],
-                ],
-            ],
-            [
-                'kode' => '9',
-                'nama' => 'Ketenagalistrikan',
-                'sub' => [
-                    ['kode' => '9.1', 'nama' => 'Teknik Instalasi Tenaga Listrik'],
-                    ['kode' => '9.2', 'nama' => 'Teknik Jaringan Tenaga Listrik'],
-                    ['kode' => '9.3', 'nama' => 'Teknik Pemanasan Tata Udara dan Pendinginan'],
-                ],
-            ],
-            [
-                'kode' => '10',
-                'nama' => 'Teknik Geospasial',
-                'sub' => [
-                    ['kode' => '10.1', 'nama' => 'Teknik Geomatika'],
-                ],
-            ],
-            [
-                'kode' => '11',
-                'nama' => 'Pengembangan Perangkat Lunak & Gim',
-                'sub' => [
-                    ['kode' => '11.1', 'nama' => 'Rekayasa Perangkat Lunak'],
-                ],
-            ],
-            [
-                'kode' => '12',
-                'nama' => 'Teknik Jaringan Komputer & Telekomunikasi',
-                'sub' => [
-                    ['kode' => '12.1', 'nama' => 'Teknik Komputer dan Jaringan'],
+                    ['kode' => '1.1', 'nama' => 'SMP Negeri 3 Sungai Mandau'],
                 ],
             ],
         ];

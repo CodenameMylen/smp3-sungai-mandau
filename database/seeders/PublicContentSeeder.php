@@ -10,26 +10,26 @@ class PublicContentSeeder extends Seeder
 {
     public function run(): void
     {
-        $admin = DB::table('users')->where('email', 'admin@smkadiwiyata.sch.id')->first();
+        $admin = DB::table('users')->where('email', 'admin@smpn3sungaimandau.sch.id')->first();
         if (! $admin) {
             return;
         }
 
         $beritaItems = [
             [
-                'judul' => 'SMK Adiwiyata Buka Program Kelas Industri Tahun Ajaran Baru',
-                'ringkasan' => 'Program kelas industri resmi dibuka untuk memperkuat kesiapan lulusan menghadapi kebutuhan dunia kerja.',
-                'konten' => 'SMK Adiwiyata meluncurkan program kelas industri melalui kolaborasi dengan mitra dunia usaha. Program ini difokuskan pada pembelajaran berbasis proyek dan sertifikasi kompetensi.',
+                'judul' => 'SMP Negeri 3 Sungai Mandau Buka Penerimaan Peserta Didik Baru (PPDB)',
+                'ringkasan' => 'Pendaftaran peserta didik baru Tahun Pelajaran 2025/2026 resmi dibuka untuk calon siswa kelas VII.',
+                'konten' => 'SMP Negeri 3 Sungai Mandau Kecamatan Sungai Mandau Kabupaten Siak resmi membuka pendaftaran peserta didik baru melalui portal sistem informasi sekolah secara daring.',
             ],
             [
-                'judul' => 'Siswa Jurusan TKJ Raih Juara Lomba Jaringan Tingkat Kota',
-                'ringkasan' => 'Tim siswa berhasil meraih juara dalam kompetisi konfigurasi jaringan tingkat kota.',
-                'konten' => 'Prestasi ini menunjukkan kemampuan teknis siswa dalam menyusun topologi, konfigurasi server, serta troubleshooting jaringan pada skenario industri.',
+                'judul' => 'Kegiatan Kokurikuler & P5 Siswa Kelas VII, VIII, dan IX',
+                'ringkasan' => 'Seluruh siswa SMP Negeri 3 Sungai Mandau mengikuti kegiatan kokurikuler penguatan karakter.',
+                'konten' => 'Kegiatan kokurikuler dipandu langsung oleh koordinator dan wali kelas untuk melatih kedisiplinan, kerja sama tim, dan kreativitas peserta didik.',
             ],
             [
-                'judul' => 'Workshop Karier dan Magang Bersama Mitra Industri',
-                'ringkasan' => 'Kegiatan pembekalan karier dan magang diikuti seluruh siswa kelas akhir.',
-                'konten' => 'Workshop membahas etika kerja, komunikasi profesional, simulasi wawancara, dan persiapan administrasi magang agar siswa lebih siap memasuki dunia kerja.',
+                'judul' => 'Pembinaan OSIS dan Persiapan Lomba Antar Sekolah Kabupaten Siak',
+                'ringkasan' => 'Pengurus OSIS dan tim ekstrakurikuler rutin melaksanakan latihan terjadwal.',
+                'konten' => 'Melalui pembinaan OSIS dan ekstrakurikuler sekolah, siswa SMP Negeri 3 Sungai Mandau dipersiapkan untuk berprestasi di tingkat kecamatan dan kabupaten.',
             ],
         ];
 
@@ -50,12 +50,12 @@ class PublicContentSeeder extends Seeder
         }
 
         $layananItems = [
-            ['nama' => 'Layanan Administrasi Akademik', 'deskripsi' => 'Pengurusan surat aktif sekolah, legalisir dokumen, dan layanan data akademik siswa.'],
-            ['nama' => 'Bimbingan Konseling', 'deskripsi' => 'Pendampingan psikologis, akademik, dan pengembangan minat bakat siswa.'],
-            ['nama' => 'Unit Kesehatan Sekolah', 'deskripsi' => 'Layanan kesehatan dasar, edukasi hidup sehat, serta penanganan awal siswa.'],
-            ['nama' => 'Perpustakaan Digital', 'deskripsi' => 'Akses koleksi buku digital, referensi pembelajaran, dan ruang baca terintegrasi.'],
-            ['nama' => 'Pusat Informasi Magang', 'deskripsi' => 'Informasi penempatan praktik kerja lapangan, jadwal pembekalan, dan evaluasi magang.'],
-            ['nama' => 'Layanan Karier Alumni', 'deskripsi' => 'Pendataan alumni, publikasi lowongan kerja, dan pelatihan kesiapan kerja.'],
+            ['nama' => 'Administrasi Kesiswaan', 'deskripsi' => 'Layanan pengurusan surat keterangan aktif sekolah, mutasi siswa, dan pendataan akademik.'],
+            ['nama' => 'Tata Usaha Sekolah', 'deskripsi' => 'Layanan persuratan resmi, legalisir dokumen, dan arsip administrasi SMP Negeri 3 Sungai Mandau.'],
+            ['nama' => 'Unit Kesehatan Sekolah (UKS)', 'deskripsi' => 'Layanan kesehatan dasar, edukasi hidup bersih sehat, dan penanganan awal siswa.'],
+            ['nama' => 'Laboratorium Sekolah', 'deskripsi' => 'Fasilitas praktikum IPA dan komputer untuk menunjang pembelajaran siswa kelas VII, VIII, dan IX.'],
+            ['nama' => 'Layanan Operasional Sekolah', 'deskripsi' => 'Pengelolaan data pokok pendidikan (Dapodik), absensi, serta layanan informasi akademik.'],
+            ['nama' => 'Pembinaan OSIS & Kokurikuler', 'deskripsi' => 'Pendampingan kegiatan organisasi siswa, bakat minat, dan kegiatan kokurikuler.'],
         ];
 
         foreach ($layananItems as $item) {
@@ -71,17 +71,12 @@ class PublicContentSeeder extends Seeder
         }
 
         $ekskulItems = [
-            ['nama' => 'Paskibra', 'deskripsi' => 'Pembinaan kedisiplinan, kepemimpinan, dan keterampilan baris-berbaris.', 'pembina' => 'Bapak Rudi Hartono'],
-            ['nama' => 'Futsal', 'deskripsi' => 'Pembinaan olahraga futsal untuk kompetisi antar sekolah dan turnamen daerah.', 'pembina' => 'Ibu Sinta Purnama'],
-            ['nama' => 'Sepak Bola', 'deskripsi' => 'Pelatihan teknik, strategi permainan, dan sportivitas dalam kompetisi sepak bola.', 'pembina' => 'Bapak Eko Prasetyo'],
-            ['nama' => 'Basket', 'deskripsi' => 'Pembinaan keterampilan permainan basket, stamina, dan kerja sama tim.', 'pembina' => 'Ibu Rani Wulandari'],
-            ['nama' => 'Taekwondo', 'deskripsi' => 'Pembinaan bela diri taekwondo untuk kebugaran, disiplin, dan prestasi pertandingan.', 'pembina' => 'Bapak Dimas Nugroho'],
-            ['nama' => 'Voli', 'deskripsi' => 'Pelatihan teknik dasar hingga lanjutan bola voli untuk tim putra dan putri.', 'pembina' => 'Ibu Laila Kurnia'],
-            ['nama' => 'Badminton', 'deskripsi' => 'Pengembangan kemampuan bulutangkis untuk kejuaraan antar pelajar.', 'pembina' => 'Bapak Andri Saputra'],
-            ['nama' => 'Pramuka', 'deskripsi' => 'Penguatan karakter, kepemimpinan, dan keterampilan hidup melalui kegiatan kepramukaan.', 'pembina' => 'Ibu Sari Fitri'],
-            ['nama' => 'PMR', 'deskripsi' => 'Pembinaan kepedulian sosial, pertolongan pertama, dan edukasi kesehatan.', 'pembina' => 'Ibu Nita Handayani'],
-            ['nama' => 'RoboTech Club', 'deskripsi' => 'Ekstrakurikuler teknologi robotika dan otomasi untuk siswa lintas jurusan.', 'pembina' => 'Bapak Arif Setiawan'],
-            ['nama' => 'KIR Sains', 'deskripsi' => 'Kelompok ilmiah remaja untuk riset sederhana, eksperimen, dan lomba karya ilmiah.', 'pembina' => 'Ibu Dian Maharani'],
+            ['nama' => 'Pramuka', 'deskripsi' => 'Penguatan karakter, kepemimpinan, dan kemandirian peserta didik.', 'pembina' => 'Robiyanti, S.Pd.'],
+            ['nama' => 'OSIS', 'deskripsi' => 'Organisasi Siswa Intra Sekolah untuk melatih kepemimpinan dan kegiatan kesiswaan.', 'pembina' => 'Robiyanti, S.Pd.'],
+            ['nama' => 'PMR / UKS', 'deskripsi' => 'Pembinaan kepedulian sosial, pertolongan pertama, dan kesehatan lingkungan sekolah.', 'pembina' => 'Ronian, S.Pd.I.'],
+            ['nama' => 'Kokurikuler & Literasi', 'deskripsi' => 'Kegiatan pengayaan pembelajaran, literasi, dan numerasi siswa.', 'pembina' => 'Desi Armayani, S.Pd.'],
+            ['nama' => 'Futsal', 'deskripsi' => 'Pembinaan olahraga futsal dan sportivitas antar pelajar.', 'pembina' => 'Tarmizi, S.IP.'],
+            ['nama' => 'Voli', 'deskripsi' => 'Latihan teknik dasar dan kerja sama tim bola voli.', 'pembina' => 'Benny Alfitri, S.Pd.'],
         ];
 
         foreach ($ekskulItems as $item) {
@@ -98,26 +93,14 @@ class PublicContentSeeder extends Seeder
         }
 
         $achievementMap = [
-            'Paskibra' => [
-                ['judul' => 'Juara 2 Lomba PBB Tingkat Kota', 'deskripsi' => 'Tim Paskibra meraih Juara 2 pada lomba baris-berbaris tingkat kota.', 'tingkat' => 'kota'],
+            'Pramuka' => [
+                ['judul' => 'Peserta Aktif Jambore Ranting Sungai Mandau', 'deskripsi' => 'Regu Pramuka SMP Negeri 3 Sungai Mandau berpartisipasi aktif dalam kegiatan Jambore Ranting.', 'tingkat' => 'kota'],
             ],
             'Futsal' => [
-                ['judul' => 'Juara 1 Futsal Antar SMK', 'deskripsi' => 'Tim futsal menjuarai turnamen antar SMK se-kota.', 'tingkat' => 'kota'],
+                ['judul' => 'Partisipasi Turnamen Pelajar Kecamatan Sungai Mandau', 'deskripsi' => 'Tim futsal sekolah mengikuti turnamen antar SMP se-Kecamatan Sungai Mandau.', 'tingkat' => 'kota'],
             ],
-            'Sepak Bola' => [
-                ['judul' => 'Semifinal Liga Pelajar', 'deskripsi' => 'Tim sepak bola mencapai semifinal liga pelajar tingkat provinsi.', 'tingkat' => 'provinsi'],
-            ],
-            'Basket' => [
-                ['judul' => 'Runner Up Basket Putra', 'deskripsi' => 'Tim basket putra memperoleh juara 2 pada kompetisi basket pelajar.', 'tingkat' => 'kota'],
-            ],
-            'Taekwondo' => [
-                ['judul' => 'Medali Emas Kejurda Taekwondo', 'deskripsi' => 'Atlet taekwondo sekolah meraih medali emas kategori pelajar.', 'tingkat' => 'provinsi'],
-            ],
-            'RoboTech Club' => [
-                ['judul' => 'Finalis Kompetisi Robotika Pelajar', 'deskripsi' => 'Tim RoboTech berhasil masuk final kompetisi robotika pelajar tingkat provinsi.', 'tingkat' => 'provinsi'],
-            ],
-            'KIR Sains' => [
-                ['judul' => 'Juara Karya Ilmiah Remaja', 'deskripsi' => 'Tim KIR meraih penghargaan karya ilmiah inovatif tingkat kota.', 'tingkat' => 'kota'],
+            'Kokurikuler & Literasi' => [
+                ['judul' => 'Program Gerakan Literasi Sekolah', 'deskripsi' => 'Pelaksanaan pojok baca dan proyek literasi siswa kelas VII, VIII, dan IX.', 'tingkat' => 'kota'],
             ],
         ];
 

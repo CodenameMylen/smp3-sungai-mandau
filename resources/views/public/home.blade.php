@@ -1,19 +1,19 @@
 @extends('layouts.public')
 
-@section('title', 'SMK Adiwiyata')
+@section('title', 'SMP Negeri 3 Sungai Mandau')
 
 @section('content')
 <section class="relative overflow-hidden rounded-[2rem]">
-    <img src="{{ asset('assets/home/hero-school.jpg') }}" alt="Gedung sekolah" class="h-[420px] w-full object-cover lg:h-[560px]">
-    <div class="absolute inset-0 bg-gradient-to-r from-[rgba(17,35,58,.88)] via-[rgba(17,35,58,.72)] to-[rgba(17,35,58,.28)]"></div>
+    <img src="{{ asset('assets/home/guru-smpn3.jpg') }}" alt="Dewan Guru SMP Negeri 3 Sungai Mandau" class="h-[420px] w-full object-cover object-center lg:h-[560px]">
+    <div class="absolute inset-0 bg-gradient-to-r from-[rgba(17,35,58,.90)] via-[rgba(17,35,58,.72)] to-[rgba(17,35,58,.25)]"></div>
     <div class="absolute inset-0 flex items-center px-6 lg:px-14">
         <div class="max-w-3xl text-white">
-            <p class="text-xs uppercase tracking-[0.25em] text-[var(--color-accent)] lg:text-sm">Selamat Datang Siswa - Siswi Baru</p>
-            <h1 class="mt-4 text-3xl font-extrabold leading-tight lg:text-6xl">SMK ADIWIYATA SIAP LEPAS LANDAS MENUJU SMK MODERN</h1>
-            <p class="mt-4 text-sm text-slate-100 lg:text-base">Pendidikan vokasi unggul berbasis industri, karakter, dan kompetensi masa depan.</p>
+            <p class="text-xs uppercase tracking-[0.25em] text-[var(--color-accent)] lg:text-sm">Tahun Pelajaran 2025 / 2026 • Kec. Sungai Mandau, Kab. Siak</p>
+            <h1 class="mt-4 text-3xl font-extrabold leading-tight lg:text-6xl">SMP NEGERI 3 SUNGAI MANDAU</h1>
+            <p class="mt-4 text-sm text-slate-100 lg:text-base">Mewujudkan peserta didik berakhlak mulia, berprestasi, dan berkarakter Profil Pelajar Pancasila.</p>
             <div class="mt-8 flex flex-wrap gap-3">
                 <a href="{{ route('pendaftar.daftar-siswa.create') }}" class="rounded-xl bg-[var(--color-accent)] px-6 py-3 text-sm font-bold text-[var(--color-primary)]">DAFTAR PPDB MASUK SEKOLAH</a>
-                <a href="{{ route('program-keahlian.index') }}" class="rounded-xl border border-white/60 px-6 py-3 text-sm font-bold">LIHAT JURUSAN</a>
+                <a href="{{ route('pendidik.index') }}" class="rounded-xl border border-white/60 px-6 py-3 text-sm font-bold">LIHAT STRUKTUR SEKOLAH</a>
             </div>
         </div>
     </div>
@@ -70,8 +70,8 @@
 <section class="mt-12 rounded-3xl bg-white p-6 shadow-sm lg:p-10">
     <div class="mb-6 flex items-end justify-between">
         <div>
-            <p class="text-xs font-semibold uppercase tracking-[0.15em] text-slate-500">Program Keahlian</p>
-            <h2 class="text-3xl font-bold text-[var(--color-primary)]">Pilihan Jurusan SMK Adiwiyata</h2>
+            <p class="text-xs font-semibold uppercase tracking-[0.15em] text-slate-500">Program Akademik</p>
+            <h2 class="text-3xl font-bold text-[var(--color-primary)]">Program Pembelajaran SMP Negeri 3 Sungai Mandau</h2>
         </div>
         <a href="{{ route('program-keahlian.index') }}" class="text-sm font-semibold text-[var(--color-primary)]">Lihat Detail</a>
     </div>
@@ -107,10 +107,10 @@
 
 <section class="mt-12 grid gap-6 lg:grid-cols-2">
     <div class="overflow-hidden rounded-3xl bg-[var(--color-primary)] text-white">
-        <img src="{{ asset('assets/home/students-discussion.jpg') }}" alt="Siswa berdiskusi" class="h-64 w-full object-cover opacity-80">
+        <img src="{{ asset('assets/home/guru-smpn3.jpg') }}" alt="Dewan Guru SMP Negeri 3 Sungai Mandau" class="h-64 w-full object-cover">
         <div class="p-7">
-            <h2 class="text-2xl font-bold">Welcome To The International Standard School</h2>
-            <p class="mt-3 text-sm text-slate-100">SMK Adiwiyata berkomitmen membangun pendidikan vokasi modern dengan pembelajaran berbasis proyek dan kemitraan industri.</p>
+            <h2 class="text-2xl font-bold">SMP Negeri 3 Sungai Mandau</h2>
+            <p class="mt-3 text-sm text-slate-100">Berkomitmen menyelenggarakan pendidikan berkualitas bagi siswa Kelas VII, VIII, dan IX di Kecamatan Sungai Mandau, Kabupaten Siak.</p>
         </div>
     </div>
     <div class="rounded-3xl bg-white p-7 shadow-sm">
@@ -142,7 +142,7 @@
             <article class="card-hover rounded-2xl border border-slate-200 bg-slate-50 p-4">
                 <p class="text-xs font-semibold uppercase tracking-[0.15em] text-[var(--color-accent)]">{{ $person->jabatan_struktural }}</p>
                 <h3 class="mt-2 text-base font-bold text-slate-900">{{ $person->user?->name }}</h3>
-                <p class="mt-1 text-sm text-slate-600">{{ $person->jurusan?->nama ?? 'Unit Sekolah' }}</p>
+                <p class="mt-1 text-xs text-slate-600">{{ $person->nip ? 'NIP. '.$person->nip : 'Staf / Komite Sekolah' }}</p>
             </article>
         @empty
             <p class="text-sm text-slate-500">Struktur inti belum diatur.</p>
@@ -157,7 +157,7 @@
                 Penerimaan Peserta Didik Baru (PPDB)
             </span>
             <h2 class="mt-4 text-3xl font-extrabold tracking-tight lg:text-4xl">
-                Siap Menjadi Bagian dari SMK Modern?
+                Siap Bergabung di SMP Negeri 3 Sungai Mandau?
             </h2>
             <p class="mt-3 text-sm text-slate-300 lg:text-base leading-relaxed">
                 Pendaftaran peserta didik baru kini dapat dilakukan dengan mudah secara online. Ikuti alur pendaftaran di bawah ini untuk memulai langkah sukses Anda.
