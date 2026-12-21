@@ -16,7 +16,7 @@ Route::middleware('guest')->group(function () {
     Route::get('register', [RegisteredUserController::class, 'create'])
         ->name('register');
 
-    Route::post('register', [RegisteredUserController::class, 'store']);
+    Route::post('register', [RegisteredUserController::class, 'store'])->middleware('throttle:register');
     Route::get('login', [AuthenticatedSessionController::class, 'create'])
         ->name('login');
 
@@ -26,20 +26,22 @@ Route::middleware('guest')->group(function () {
         ->name('password.request');
 
     Route::post('forgot-password', [PasswordResetLinkController::class, 'store'])
+        ->middleware('throttle:password-reset')
         ->name('password.email');
 
     Route::get('reset-password/{token}', [NewPasswordController::class, 'create'])
         ->name('password.reset');
 
     Route::post('reset-password', [NewPasswordController::class, 'store'])
+        ->middleware('throttle:password-reset')
         ->name('password.store');
 });
 
 Route::middleware('auth')->group(function () {
     Route::middleware('role:administrasi')->group(function () {
         Route::get('admin-2fa', [AdminTwoFactorController::class, 'show'])->name('admin.2fa.challenge');
-        Route::post('admin-2fa', [AdminTwoFactorController::class, 'verify'])->name('admin.2fa.verify');
-        Route::post('admin-2fa/resend', [AdminTwoFactorController::class, 'resend'])->name('admin.2fa.resend');
+        Route::post('admin-2fa', [AdminTwoFactorController::class, 'verify'])->middleware('throttle:10,1')->name('admin.2fa.verify');
+        Route::post('admin-2fa/resend', [AdminTwoFactorController::class, 'resend'])->middleware('throttle:3,1')->name('admin.2fa.resend');
     });
 
     Route::get('verify-email', EmailVerificationPromptController::class)

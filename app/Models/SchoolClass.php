@@ -21,6 +21,11 @@ class SchoolClass extends Model
         return $this->belongsTo(Jurusan::class);
     }
 
+    public function subJurusan(): BelongsTo
+    {
+        return $this->belongsTo(SubJurusan::class);
+    }
+
     public function students(): BelongsToMany
     {
         return $this->belongsToMany(Student::class, 'class_students');

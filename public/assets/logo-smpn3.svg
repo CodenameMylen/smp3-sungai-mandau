@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" width="240" height="240" role="img" aria-label="Logo SMP Negeri 3 Sungai Mandau">
+  <defs>
+    <path id="topArc" d="M 32,126 A 88,88 0 1,1 208,126" />
+    <path id="botArc" d="M 42,128 A 78,78 0 0,0 198,128" />
+    <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FBBF24"/>
+      <stop offset="50%" stop-color="#D97706"/>
+      <stop offset="100%" stop-color="#F59E0B"/>
+    </linearGradient>
+    <linearGradient id="greenGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#166534"/>
+      <stop offset="100%" stop-color="#0D291D"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Outer Gold Ring (Lingkaran Bingkai Emas) -->
+  <circle cx="120" cy="120" r="114" fill="url(#goldGrad)"/>
+  <circle cx="120" cy="120" r="108" fill="url(#greenGrad)"/>
+  <circle cx="120" cy="120" r="72" fill="none" stroke="url(#goldGrad)" stroke-width="2.5"/>
+  <circle cx="120" cy="120" r="68" fill="#14532D"/>
+
+  <!-- Curved Gold Text -->
+  <text fill="#FDE68A" font-family="Arial, sans-serif" font-size="10.8" font-weight="800" letter-spacing="0.7">
+    <textPath href="#topArc" startOffset="50%" text-anchor="middle">SMP NEGERI 3 SUNGAI MANDAU</textPath>
+  </text>
+  <text fill="#FDE68A" font-family="Arial, sans-serif" font-size="11.5" font-weight="700" letter-spacing="1.8">
+    <textPath href="#botArc" startOffset="50%" text-anchor="middle">KABUPATEN SIAK</textPath>
+  </text>
+
+  <!-- Bintang / Bunga Pembatas (Kiri & Kanan) -->
+  <g fill="#FBBF24">
+    <polygon points="30,120 34,116 38,120 34,124"/>
+    <polygon points="202,120 206,116 210,120 206,124"/>
+    <!-- Bintang Atas -->
+    <polygon points="120,56 122.5,62 129,62 123.8,65.8 125.8,72 120,68.2 114.2,72 116.2,65.8 111,62 117.5,62"/>
+  </g>
+
+  <!-- Bambu / Pucuk Rebung (Tiga batang kokoh di tengah) -->
+  <g stroke="#FBBF24" stroke-width="1.4">
+    <rect x="115.5" y="76" width="9" height="46" rx="2" fill="#22C55E"/>
+    <line x1="115.5" y1="91" x2="124.5" y2="91" stroke="#0D291D" stroke-width="2"/>
+    <line x1="115.5" y1="106" x2="124.5" y2="106" stroke="#0D291D" stroke-width="2"/>
+    <!-- Batang Kiri & Kanan -->
+    <rect x="103" y="88" width="7" height="34" rx="2" fill="#16A34A"/>
+    <line x1="103" y1="102" x2="110" y2="102" stroke="#0D291D" stroke-width="1.6"/>
+    <rect x="130" y="88" width="7" height="34" rx="2" fill="#16A34A"/>
+    <line x1="130" y1="102" x2="137" y2="102" stroke="#0D291D" stroke-width="1.6"/>
+    <!-- Daun / Pucuk -->
+    <path d="M 116,84 Q 104,76 100,82 Q 108,87 116,86 Z" fill="#4ADE80" stroke="none"/>
+    <path d="M 124,84 Q 136,76 140,82 Q 132,87 124,86 Z" fill="#4ADE80" stroke="none"/>
+  </g>
+
+  <!-- Buku Terbuka -->
+  <g>
+    <path d="M 76,126 Q 98,118 120,126 L 120,158 Q 98,150 76,158 Z" fill="#FAF8F4" stroke="#FBBF24" stroke-width="2"/>
+    <path d="M 164,126 Q 142,118 120,126 L 120,158 Q 142,150 164,158 Z" fill="#F2EFE9" stroke="#FBBF24" stroke-width="2"/>
+    <line x1="84" y1="135" x2="112" y2="133" stroke="#14532D" stroke-width="1.5" stroke-linecap="round"/>
+    <line x1="84" y1="143" x2="112" y2="141" stroke="#14532D" stroke-width="1.5" stroke-linecap="round"/>
+    <line x1="128" y1="133" x2="156" y2="135" stroke="#14532D" stroke-width="1.5" stroke-linecap="round"/>
+    <line x1="128" y1="141" x2="156" y2="143" stroke="#14532D" stroke-width="1.5" stroke-linecap="round"/>
+  </g>
+</svg>

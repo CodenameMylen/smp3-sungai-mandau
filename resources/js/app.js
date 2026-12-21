@@ -1,10 +1,17 @@
 import './bootstrap';
+import { initMotionGraphics } from './motion';
 
 import Alpine from 'alpinejs';
 
 window.Alpine = Alpine;
 
 Alpine.start();
+
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initMotionGraphics, { once: true });
+} else {
+    initMotionGraphics();
+}
 
 const loader = document.getElementById('app-loader');
 const loaderStartedAt = window.performance ? window.performance.now() : Date.now();

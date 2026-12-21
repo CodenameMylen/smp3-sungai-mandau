@@ -60,32 +60,56 @@ class AuditTrailMiddleware
             'password',
             'password_confirmation',
             'current_password',
+            'new_password',
             'token',
             '_token',
             '_method',
             'code',
+            'otp',
             'remember_token',
+            'secret',
+            'api_key',
+            'authorization',
+            'x-webhook-signature',
+            'x-callback-token',
+            'card_number',
+            'cvv',
+            'va_number',
         ];
 
-        return collect($request->except($hiddenKeys))
-            ->map(function ($value) {
-                if (is_scalar($value) || $value === null) {
-                    return $value;
-                }
+        return $this->sanitizeArray($request->except($hiddenKeys), $hiddenKeys, 0);
+    }
 
-                if (is_array($value)) {
-                    return collect($value)->map(function ($item) {
-                        return is_scalar($item) || $item === null ? $item : '[complex]';
-                    })->all();
-                }
+    private function sanitizeArray(array $data, array $hiddenKeys, int $depth): array
+    {
+        if ($depth > 4) {
+            return ['[truncated]'];
+        }
 
-                if (is_object($value) && method_exists($value, 'getClientOriginalName')) {
-                    return (string) $value->getClientOriginalName();
-                }
+        $result = [];
 
-                return '[complex]';
-            })
-            ->all();
+        foreach ($data as $key => $value) {
+            if (is_string($key) && in_array(strtolower($key), $hiddenKeys, true)) {
+                $result[$key] = '[redacted]';
+                continue;
+            }
+
+            if (is_string($value)) {
+                $result[$key] = mb_strlen($value) > 500
+                    ? mb_substr($value, 0, 500).'…'
+                    : $value;
+            } elseif (is_scalar($value) || $value === null) {
+                $result[$key] = $value;
+            } elseif (is_array($value)) {
+                $result[$key] = $this->sanitizeArray($value, $hiddenKeys, $depth + 1);
+            } elseif (is_object($value) && method_exists($value, 'getClientOriginalName')) {
+                $result[$key] = (string) $value->getClientOriginalName();
+            } else {
+                $result[$key] = '[complex]';
+            }
+        }
+
+        return $result;
     }
 
     private function isAuditTableReady(): bool

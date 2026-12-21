@@ -3,6 +3,19 @@
         Options -MultiViews -Indexes
     </IfModule>
 
+    ServerSignature Off
+
+    # Block access to hidden/sensitive project files
+    <FilesMatch "(^\.|\.(env|git|sql|sqlite|bak|log|ini|yml|yaml|lock)$|^composer\.json$|^package\.json$)">
+        <IfModule mod_authz_core.c>
+            Require all denied
+        </IfModule>
+        <IfModule !mod_authz_core.c>
+            Order allow,deny
+            Deny from all
+        </IfModule>
+    </FilesMatch>
+
     RewriteEngine On
 
     # Handle Authorization Header

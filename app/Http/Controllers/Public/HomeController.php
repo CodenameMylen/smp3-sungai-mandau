@@ -58,6 +58,24 @@ class HomeController extends Controller
         return view('public.about');
     }
 
+    public function galeri(): View
+    {
+        $galeriDir = public_path('assets/galeri');
+        $images = [];
+
+        if (is_dir($galeriDir)) {
+            $files = glob($galeriDir.'/*.{jpg,jpeg,png,webp,JPG,JPEG,PNG,WEBP}', GLOB_BRACE) ?: [];
+            natsort($files);
+            foreach ($files as $file) {
+                $images[] = 'assets/galeri/'.basename($file);
+            }
+        }
+
+        return view('public.galeri', [
+            'images' => $images,
+        ]);
+    }
+
     public function berita(): View
     {
         return view('public.berita', [

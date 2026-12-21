@@ -3,6 +3,7 @@
 use App\Http\Middleware\AuditTrailMiddleware;
 use App\Http\Middleware\EnsureAdminTwoFactorVerified;
 use App\Http\Middleware\EnsureRole;
+use App\Http\Middleware\SecurityHeadersMiddleware;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -15,6 +16,8 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware) {
+        $middleware->append(SecurityHeadersMiddleware::class);
+
         $middleware->alias([
             'role' => EnsureRole::class,
             'admin.2fa' => EnsureAdminTwoFactorVerified::class,

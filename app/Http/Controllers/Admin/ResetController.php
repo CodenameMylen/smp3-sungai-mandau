@@ -5,12 +5,23 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 use Illuminate\Http\RedirectResponse;
 
 class ResetController extends Controller
 {
+    private const ALLOWED_CATEGORIES = [
+        'akademik',
+        'jadwal_presensi',
+        'kelas_siswa',
+        'keuangan',
+        'ppdb',
+        'pencapaian',
+    ];
+
     public function index(): View
     {
         return view('admin.reset-sistem.index');
@@ -18,18 +29,24 @@ class ResetController extends Controller
 
     public function reset(Request $request): RedirectResponse
     {
-        $request->validate([
-            'confirmation' => 'required|string|in:RESET',
+        $validated = $request->validate([
+            'confirmation' => ['required', 'string', 'in:RESET'],
+            'categories' => ['required', 'array', 'min:1'],
+            'categories.*' => ['string', Rule::in(self::ALLOWED_CATEGORIES)],
         ], [
             'confirmation.in' => 'Konfirmasi harus ditulis dengan kata "RESET" (huruf besar).',
             'confirmation.required' => 'Masukkan kata konfirmasi untuk melanjutkan.',
+            'categories.required' => 'Pilih minimal satu kategori data untuk di-reset.',
+            'categories.min' => 'Pilih minimal satu kategori data untuk di-reset.',
         ]);
 
-        $categories = $request->input('categories', []);
+        $categories = $validated['categories'];
 
-        if (empty($categories)) {
-            return redirect()->back()->with('error', 'Pilih minimal satu kategori data untuk di-reset.');
-        }
+        Log::warning('Admin initiated system data reset.', [
+            'user_id' => $request->user()?->id,
+            'ip' => $request->ip(),
+            'categories' => $categories,
+        ]);
 
         try {
             Schema::disableForeignKeyConstraints();

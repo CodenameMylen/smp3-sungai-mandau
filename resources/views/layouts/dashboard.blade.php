@@ -6,12 +6,13 @@
     <title>@yield('title', 'Dashboard SMPN 3 Sungai Mandau')</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Poppins:wght@500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body
-    class="bg-slate-100 text-slate-900 page-fade"
+    class="bg-[#FAF8F4] text-[#1C1917] page-fade"
 >
+    <div id="mg-scroll-progress" class="mg-scroll-progress" aria-hidden="true"></div>
     @include('components.layout.page-loader')
     <div class="min-h-screen">
         <aside
@@ -19,8 +20,8 @@
         >
             <div class="flex h-16 items-center justify-between border-b border-white/10 px-4">
                 <a href="/" class="flex items-center gap-3 overflow-hidden">
-                    <span class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[var(--color-accent)] font-bold text-[var(--color-primary)]">S3</span>
-                    <span class="text-base font-semibold">SMPN 3 Sungai Mandau</span>
+                    <span class="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded bg-[#B45309] font-mono-meta text-xs font-bold text-white">S3</span>
+                    <span class="text-sm font-bold text-[#FAF8F4]">SMPN 3 Sungai Mandau</span>
                 </a>
             </div>
             <nav class="sidebar-nav space-y-1.5 overflow-y-auto p-4 text-sm">

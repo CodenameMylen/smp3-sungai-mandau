@@ -30,18 +30,27 @@ class AppServiceProvider extends ServiceProvider
         Gate::policy(SchoolClass::class, SchoolClassPolicy::class);
 
         Password::defaults(function () {
-            return Password::min(12)
+            $rule = Password::min(12)
                 ->letters()
                 ->mixedCase()
                 ->numbers()
-                ->symbols()
-                ->uncompromised(3);
+                ->symbols();
+
+            return app()->isProduction() ? $rule->uncompromised(3) : $rule;
         });
 
         RateLimiter::for('login', function (Request $request) {
             $nomorInduk = Str::upper((string) $request->input('nomor_induk'));
 
             return Limit::perMinute(6)->by($nomorInduk.'|'.$request->ip());
+        });
+
+        RateLimiter::for('register', function (Request $request) {
+            return Limit::perMinute(5)->by($request->ip());
+        });
+
+        RateLimiter::for('password-reset', function (Request $request) {
+            return Limit::perMinute(5)->by($request->ip());
         });
 
         RateLimiter::for('sensitive', function (Request $request) {

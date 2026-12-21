@@ -28,16 +28,23 @@ class AuthenticatedSessionController extends Controller
         $role = $request->user()->role?->slug;
 
         if ($role === 'administrasi') {
-            $code = AdminTwoFactorController::createChallenge($request);
-            $request->session()->put('admin_2fa_passed', false);
+            if (config('security.admin_2fa_enabled', true)) {
+                $code = AdminTwoFactorController::createChallenge($request);
+                $request->session()->put('admin_2fa_passed', false);
 
-            if (app()->environment('local', 'development')) {
+                if (app()->environment('local', 'development')) {
+                    return redirect()->route('admin.2fa.challenge')
+                        ->with('status', 'Kode verifikasi admin (mode lokal): '.$code);
+                }
+
                 return redirect()->route('admin.2fa.challenge')
-                    ->with('status', 'Kode verifikasi admin (mode lokal): '.$code);
+                    ->with('status', 'Kode verifikasi admin sudah dikirim ke email Anda.');
             }
 
-            return redirect()->route('admin.2fa.challenge')
-                ->with('status', 'Kode verifikasi admin sudah dikirim ke email Anda.');
+            $request->session()->put('admin_2fa_passed', true);
+            $request->session()->put('admin_2fa_verified_at', now()->toDateTimeString());
+
+            return redirect()->route('admin.dashboard');
         }
 
         return match ($role) {

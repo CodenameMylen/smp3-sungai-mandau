@@ -40,6 +40,7 @@ use Illuminate\Support\Facades\Route;
 
 Route::get('/', [HomeController::class, 'index'])->name('home');
 Route::get('/about', [HomeController::class, 'about'])->name('about');
+Route::get('/galeri', [HomeController::class, 'galeri'])->name('galeri.index');
 Route::get('/berita', [HomeController::class, 'berita'])->name('berita.index');
 Route::get('/berita/{news:slug}', [HomeController::class, 'beritaShow'])->name('berita.show');
 Route::get('/program-keahlian', [HomeController::class, 'programKeahlian'])->name('program-keahlian.index');
